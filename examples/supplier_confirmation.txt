@@ -1,0 +1,20 @@
+SYNTHETIC EXAMPLE — SUPPLIER ORDER CONFIRMATION
+
+Supplier: Example Industrial
+Purchase order: PO-20001
+Currency: USD
+
+Line 10
+Part number: BRG-6205
+Confirmed quantity: 800 EA
+Unit price: USD 8.60 per EA
+Confirmed delivery date: 2027-03-26
+Note: 200 units are unavailable. Delivery has been rescheduled.
+
+Line 20
+Part number: VLV-204
+Confirmed quantity: 240 EA
+Unit price: USD 24.75 per EA
+Confirmed delivery date: 2027-03-12
+
+These are fictional records for product demonstration and testing.

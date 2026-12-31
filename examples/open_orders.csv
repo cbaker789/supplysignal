@@ -1,0 +1,4 @@
+po_number,line,supplier,sku,description,quantity,unit_price,currency,unit,delivery_date,owner
+PO-20001,10,Example Industrial,BRG-6205,Sealed ball bearing,1000,8.00,USD,EA,2027-03-12,Cal
+PO-20001,20,Example Industrial,VLV-204,Brass ball valve,240,24.75,USD,EA,2027-03-12,Cal
+PO-20002,10,Example Motion,MTR-750,Three-phase motor,36,285.00,USD,EA,2027-03-18,Cal
