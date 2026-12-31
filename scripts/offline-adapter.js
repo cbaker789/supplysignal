@@ -12,6 +12,7 @@ globalThis.fetch=async(input,options={})=>{
     let record=await offlineRead('workspace','current');
     if(!record){record={state:demoState(),revision:0};await offlinePut('workspace',record,'current');}
     if(path==='/api/bootstrap')return offlineJson({...record,orders:analyzeAll(record.state),documents:(await offlineRead('documents')).map(({file,...meta})=>meta).reverse(),user:{email:'Browser demo'},capabilities:{extraction:false,hosted:false,offline:true}});
+    if(path==='/api/assistant')return offlineJson(quickAnswer(analyzeAll(record.state),JSON.parse(options.body).question));
     if(path==='/api/command'){
       const data=JSON.parse(options.body);
       const next=await offlineMutate(current=>{if(current.revision!==data.revision)throw new AppError('This demo changed in another tab. Reload before saving.',409);let state;if(data.command==='demo'){if(current.state.orders.length)throw new AppError('Clear existing orders before loading the sample.');state=demoState();}else state=applyCommand(current.state,data.command,data.payload,'Browser demo');return{state,revision:current.revision+1};});

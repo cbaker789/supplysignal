@@ -29,3 +29,23 @@
 .auth-demo-note{background:#f6f8f7;border:1px solid var(--line);padding:16px;border-radius:8px;font-size:12px;line-height:1.8;margin-top:30px}.auth-demo-note p{margin:6px 0 0;color:#647a71}.auth-demo-note code{overflow-wrap:anywhere}
 .sidebar{overflow-y:auto}.workspace-switch>span:nth-child(2),.profile>div{min-width:0;overflow-wrap:anywhere}
 @media(max-width:800px){.auth-layout{grid-template-columns:1fr}.auth-story{padding:25px;gap:0}.auth-story>div,.auth-story>small{display:none}.auth-form-panel{padding:40px 24px;align-items:flex-start}.auth-form-inner h2{font-size:28px}.auth-story .brand{font-size:21px}.auth-footnote{margin-top:30px}}
+
+/* Purchasing assistant */
+.ask-agent{color:var(--teal);background:var(--mint);border-color:#cbe5da}
+.agent{max-width:760px;margin:clamp(8px,5vh,60px) auto 24px}
+.agent .card-tools{display:flex;justify-content:space-between;align-items:center}
+.agent h1{font-size:clamp(24px,3vw,34px);letter-spacing:-1px;margin:16px 0 8px}
+.agent .subtitle{margin-bottom:24px;line-height:1.6}
+#agent-form{padding:16px;margin:22px 0 14px;box-shadow:var(--shadow)}
+#agent-form:focus-within{border-color:#75ae9f}
+#agent-form textarea{width:100%;padding:4px;border:none;outline:none;resize:vertical;line-height:1.6;color:var(--ink)}
+#agent-form .card-tools,.agent-turn small{color:#58716e;font-size:12px}
+.agent-prompts{display:flex;gap:8px;flex-wrap:wrap}
+.agent-turn{margin:24px 0;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+.agent-question{background:#dff1e9;border-radius:16px 16px 3px 16px;width:fit-content;max-width:90%;margin:0 0 18px auto;padding:10px 16px}
+.agent-turn strong{display:flex;align-items:center;color:var(--teal);gap:8px;font-size:13px}
+.agent-answer{white-space:pre-wrap;margin:10px 0 15px}
+.agent-source{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--line);border-radius:8px;padding:11px;width:100%;text-align:left;color:var(--ink);margin-top:6px;font-size:13px}
+.agent-source:hover{border-color:var(--teal)}
+.agent-source .icon{margin-left:auto;color:var(--teal)}
+@media(max-width:540px){.topbar .sample-tag,.breadcrumb>span{display:none}.agent-source{flex-wrap:wrap}.agent-source span{flex:1}}

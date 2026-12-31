@@ -1,3 +1,4 @@
+import { generateLocal } from './ollama.mjs';
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { readFile, mkdir, writeFile, unlink, chmod } from 'node:fs/promises';
@@ -30,7 +31,7 @@ const server = createServer(async (req, res) => {
     headers.delete('oai-authenticated-user-id'); headers.delete('oai-authenticated-user-email');
     const body = chunks.length ? Buffer.concat(chunks) : undefined;
     const request = new Request(`http://${host}${req.url}`, { method: req.method, headers, ...(body ? { body, duplex: 'half' } : {}) });
-    const response = await worker.fetch(request, { DB, BUCKET, AUTH, LOCAL_MODE: true, EXTRACTOR_URL: process.env.EXTRACTOR_URL, EXTRACTOR_TOKEN: process.env.EXTRACTOR_TOKEN });
+    const response = await worker.fetch(request, { DB, BUCKET, AUTH, generateLocal, LOCAL_MODE: true, EXTRACTOR_URL: process.env.EXTRACTOR_URL, EXTRACTOR_TOKEN: process.env.EXTRACTOR_TOKEN });
     res.writeHead(response.status, Object.fromEntries(response.headers)); res.end(Buffer.from(await response.arrayBuffer()));
   } catch (e) { console.error(e.message); res.writeHead(500); res.end('Local application error'); }
 });

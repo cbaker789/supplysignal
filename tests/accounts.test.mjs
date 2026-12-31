@@ -167,3 +167,30 @@ test('legacy workspace migration preserves records and refuses to overwrite acti
   assert.equal(f.db.prepare('SELECT revision FROM workspaces WHERE owner_id = ?').get('local-owner').revision, 1);
   assert.equal(f.db.prepare('SELECT revision FROM workspaces WHERE owner_id = ?').get(alice.user.id).revision, 3);
 });
+
+test('assistant scopes evidence to the session and falls back when inference fails', async t => {
+  const f = fixture(t);
+  const alice = await f.register(), bob = await f.register('bob@example.com');
+  await worker.fetch(f.request('/api/command',{revision:0,command:'demo'},alice.cookie),f.env);
+  const ask = (cookie, revision) => worker.fetch(f.request('/api/assistant',
+    {question:'Which deliveries are late?',revision},cookie), f.env);
+  assert.equal((await ask(undefined,1)).status,401);
+  assert.equal((await ask(alice.cookie,0)).status,409);
+  const evidence = [];
+  f.env.generateLocal = async (messages, format) => {
+    if (format) return JSON.stringify({topic:'delays',search:''});
+    evidence.push(JSON.parse(messages.at(-1).content).firstMatches);
+    return 'Review the matching commitments.';
+  };
+  const answer = await (await ask(alice.cookie,1)).json();
+  assert.equal(answer.mode,'ai');
+  assert.equal(answer.ids.length,3);
+  assert.equal(evidence[0].length,3);
+  assert.ok(!JSON.stringify(evidence).includes('SYNTHETIC EXAMPLE'));
+  assert.deepEqual((await (await ask(bob.cookie,0)).json()).ids,[]);
+  assert.deepEqual(evidence[1],[]);
+  f.env.generateLocal = async () => { throw new Error('offline'); };
+  const fallback = await (await ask(alice.cookie,1)).json();
+  assert.equal(fallback.mode,'rules');
+  assert.deepEqual(fallback.ids,answer.ids);
+});

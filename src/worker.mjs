@@ -1,5 +1,6 @@
 import { AppError, emptyState, applyCommand, analyzeAll, exportCSV, text } from './core.mjs';
 import { demoState } from './demo.mjs';
+import { quickAnswer, askAgent } from './assistant.mjs';
 const MAX_UPLOAD = 8 * 1024 * 1024;
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 function json(data, status = 200) { return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS }); }
@@ -66,7 +67,23 @@ async function routeRequest(request, env) {
   if (path === '/api/bootstrap' && request.method === 'GET') {
     const data = await loadWorkspace(env, owner);
     const documents = (await env.DB.prepare('SELECT id, filename, mime, size, created_at FROM documents WHERE owner_id = ? ORDER BY created_at DESC LIMIT 200').bind(owner).all()).results;
-    return json({ ...data, orders: analyzeAll(data.state), documents, user: localUser || { email: actor }, capabilities: { extraction: Boolean(env.EXTRACTOR_URL && env.EXTRACTOR_TOKEN), hosted: !env.LOCAL_MODE, accounts: Boolean(env.LOCAL_MODE && env.AUTH) } });
+    return json({ ...data, orders: analyzeAll(data.state), documents, user: localUser || { email: actor }, capabilities: { assistant: Boolean(env.LOCAL_MODE && env.generateLocal), extraction: Boolean(env.EXTRACTOR_URL && env.EXTRACTOR_TOKEN), hosted: !env.LOCAL_MODE, accounts: Boolean(env.LOCAL_MODE && env.AUTH) } });
+  }
+  if (path === '/api/assistant' && request.method === 'POST') {
+    const data = await bodyJSON(request, 16000);
+    const question = typeof data?.question === 'string' && data.question.trim();
+    if (!question || question.length > 800) throw new AppError('Ask a question in up to 800 characters.');
+    const {state, revision} = await loadWorkspace(env, owner);
+    if (data.revision !== revision) throw new AppError('Workspace changed. Reload before asking again.', 409);
+    const orders = analyzeAll(state);
+    if (env.LOCAL_MODE && env.generateLocal) {
+      const history = Array.isArray(data.history) ? data.history.slice(-4)
+        .filter(m => ['user','assistant'].includes(m?.role) && typeof m.content === 'string')
+        .map(m => ({ role:m.role, content:m.content.slice(0,1200) })) : [];
+      try { return json(await askAgent(orders, question, history, env.generateLocal)); }
+      catch { /* Local model busy or offline. Label the deterministic result in the UI. */ }
+    }
+    return json(quickAnswer(orders, question));
   }
   if (path === '/api/command' && request.method === 'POST') {
     const { revision, command, payload } = await bodyJSON(request);

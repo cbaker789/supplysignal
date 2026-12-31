@@ -9,7 +9,7 @@ keep a record of decisions.
 Open `examples/SupplySignal_browser_demo.html` in a modern browser. It is a
 self-contained application, includes synthetic sample records, and persists its
 workspace and uploaded sources in IndexedDB on that browser/device. It makes no
-external requests and does not run an AI model. The footer identifies this mode.
+external requests and offers rules-based quick reports without an AI model. The footer identifies this mode.
 Use the import template from the app, or `examples/open_orders.csv`, to try your
 own order lines. Clear the sample from Workspace settings before starting fresh.
 
@@ -111,6 +111,29 @@ This local administrative operation transfers the workspace and document
 ownership, refuses to overwrite an account with activity, and leaves source
 files in place. Reload the app afterward. Copy `.local` as a backup before
 transferring data you need to keep.
+
+## Ask AI
+
+Sign in to the local website or Desktop app, import orders or explore the sample,
+then choose **Ask AI** in the top bar. Try “Which deliveries are late?” followed
+by “Draft a follow-up for the first one.” Click a matching line to review it.
+The assistant cannot send messages or change records.
+
+The local server uses Ollama on the same computer at 127.0.0.1 port 11434.
+Start Ollama with the installed `qwen3:8b` model or set `ASSISTANT_MODEL` in
+`.env.local` to another installed local model supporting structured responses,
+then restart SupplySignal. No API key is required. Use local models only.
+
+The model selects a report and optional search term. SupplySignal filters the
+signed-in workspace and computes counts. The model receives the question, up to
+two previous exchanges, and up to eight matching lines ordered by severity and
+requested date. It does not receive uploaded files or internal notes. Verify
+generated answers against the linked records. Chat stays in the tab until a
+reload, workspace edit, sign-out or **New chat**.
+
+If Ollama is unavailable or busy, the website labels results as quick reports.
+The standalone HTML demo and hosted Worker also use these reports. They support
+the suggested questions and PO lookup without model-generated replies.
 
 ## Implemented workflow
 

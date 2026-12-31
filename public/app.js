@@ -13,7 +13,7 @@ const initials = name => name.split(' ').map(w => w[0]).slice(0,2).join('').toUp
 const avatar = name => `<span class="supplier-avatar ${supplierColor(name)}">${e(initials(name))}</span>`;
 let app = null, page = 'overview', filter = 'all', query = '', supplier = '', pageIndex = 0, activeOrder = '', busy = false, importCSV = '', chosenFile = null, selectedDocument = null, extracted = null, priorFocus = null;
 const PAGE_SIZE = 12;
-const pages = { overview: ['Overview','grid'], exceptions: ['Exceptions','alert'], orders: ['Purchase orders','box'], documents: ['Documents','file'], suppliers: ['Suppliers','building'], audit: ['Audit log','clock'] };
+const pages = { overview: ['Overview','grid'], assistant: ['AI assistant','spark'], exceptions: ['Exceptions','alert'], orders: ['Purchase orders','box'], documents: ['Documents','file'], suppliers: ['Suppliers','building'], audit: ['Audit log','clock'] };
 let authMode = '', resetToken = '', authBusy = false;
 const accountChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('supplysignal-accounts') : null;
 if (accountChannel) accountChannel.onmessage = () => { if (authMode === 'local') location.reload(); };
@@ -68,7 +68,7 @@ function passwordInput(label = 'Password', name = 'password', current = false) {
   return authInput(label, name, 'password', current ? 'current-password' : 'new-password', `${current ? '' : 'minlength="12"'} maxlength="128"`);
 }
 function showAuth(view = 'sign-in', message = '') {
-  app = null; selectedDocument = null; extracted = null; importCSV = ''; chosenFile = null;
+  clearChat(); app = null; selectedDocument = null; extracted = null; importCSV = ''; chosenFile = null;
   closeOverlay(); $('#main').replaceChildren(); $('#nav').replaceChildren();
   document.body.classList.add('auth-screen'); $('#auth-root').hidden = false;
   const titles = { 'sign-in': ['Welcome back', 'Sign in to your purchasing workspace.'], 'create-account': ['Create your account', 'Keep supplier commitments in one private workspace.'], 'forgot-password': ['Forgot your password?', 'Enter your email and we’ll prepare a reset link.'], 'reset-password': ['Choose a new password', 'Use a unique password with at least 12 characters.'] };
@@ -121,7 +121,7 @@ async function command(name, payload = {}) {
   try {
     const result = await api('/api/command', { method: 'POST', body: { revision: app.revision, command: name, payload } });
     if (app !== workspace) return false;
-    Object.assign(app, result); return true;
+    clearChat(); Object.assign(app, result); return true;
   } catch (error) { formError(error.message); return false; }
   finally { busy = false; setBusy(false); }
 }
@@ -144,10 +144,74 @@ function render() {
   $('#nav').innerHTML = Object.entries(pages).map(([id,[label, image]]) => `<button class="nav-item${page === id ? ' active' : ''}" data-page="${id}" ${page === id ? 'aria-current="page"' : ''}>${icon(image)}<span>${label}</span>${id === 'exceptions' && open.length ? `<span class="nav-count">${open.length}</span>` : ''}</button>`).join('');
   $('#page-label').textContent = pages[page][0]; $('#sample-tag').hidden = !app.state.demo;
   $('#today').textContent = new Date().toLocaleDateString('en-US',{ month:'short',day:'numeric',year:'numeric' });
-  const renderers = { overview: overview, orders: orderPage, exceptions: orderPage, documents: documentPage, suppliers: supplierPage, audit: auditPage };
+  const renderers = { assistant: assistantPage, overview: overview, orders: orderPage, exceptions: orderPage, documents: documentPage, suppliers: supplierPage, audit: auditPage };
   $('#main').innerHTML = renderers[page]();
   bindSearch();
 }
+let chat = [], thinking = false;
+function clearChat() { chat = []; thinking = false; }
+function assistantPage() {
+  const ai = app.capabilities.assistant;
+  const questions = ['What needs attention first?', 'Which deliveries are late?', 'Show price increases', 'Which orders are unconfirmed?'];
+  const log = chat.map(turn => {
+    const links = (turn.ids || []).map(id => app.orders.find(o => o.id === id)).filter(Boolean);
+    return `<article class="agent-turn"><div class="agent-question">${e(turn.question)}</div>
+      <strong>${icon('spark')}${turn.mode === 'ai' ? 'SupplySignal AI' : turn.mode === 'rules' ? (ai ? 'AI unavailable · Quick report' : 'Quick report') : 'SupplySignal'}</strong>
+      <div class="agent-answer">${e(turn.answer)}</div>
+      ${links.length ? '<small>Review matching lines · up to 8 shown</small>' : ''}
+      ${links.map(o => `<button class="agent-source" data-order="${e(o.id)}"><b>${e(o.po)} · ${e(o.line)}</b><span>${e(o.supplier)} · ${e(o.sku)}</span>${icon('chevron')}</button>`).join('')}</article>`;
+  }).join('');
+  return `<section class="agent">
+    <div class="card-tools"><div class="eyebrow">${ai ? 'Local AI · Read only' : 'Quick reports · No AI model'}</div>
+    ${chat.length ? '<button class="text-button" data-action="clear-chat">New chat</button>' : ''}</div>
+    <h1>${chat.length ? 'Purchasing assistant' : 'What needs your attention?'}</h1>
+    <p class="subtitle">${ai ? 'Ask about your orders or draft a supplier message. Check the linked lines before acting.' : 'Choose a report or search by PO number. Open the Desktop app with Ollama for AI chat.'}</p>
+    ${!app.orders.length ? welcome() : `<div aria-live="polite">${log}</div>
+    <form id="agent-form" class="card">
+      <textarea maxlength="800" required aria-label="Ask about your orders" placeholder="${ai ? 'Ask about delays, prices, or a specific PO…' : 'Enter a PO number or report topic…'}" rows="3" ${thinking?'disabled':''}></textarea>
+      <div class="card-tools"><span>${thinking ? 'Checking your orders…' : num(app.orders.length) + ' order lines · ' + num(suppliers().length) + ' suppliers'}</span>
+      <button class="btn btn-primary" ${thinking?'disabled':''}>${icon('spark')}${ai?'Ask':'Run report'}</button></div>
+    </form>
+    <div class="agent-prompts">${questions.map(q=>`<button class="btn btn-small" data-prompt="${e(q)}" ${thinking?'disabled':''}>${e(q)}</button>`).join('')}</div>`}
+  </section>`;
+}
+function refreshChat() {
+  if (!app || page !== 'assistant') return;
+  render();
+  $('#agent-form')?.scrollIntoView({block:'nearest'});
+  $('#agent-form textarea')?.focus({preventScroll:true});
+}
+document.addEventListener('click', event => {
+  const prompt = event.target.closest('[data-prompt]');
+  if (prompt && !thinking) {
+    $('#agent-form textarea').value = prompt.dataset.prompt;
+    $('#agent-form').requestSubmit();
+  }
+  if (event.target.closest('[data-action="clear-chat"]')) { clearChat(); refreshChat(); }
+});
+document.addEventListener('keydown', event => {
+  if (event.target.matches('#agent-form textarea') && event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+    event.preventDefault(); event.target.form.requestSubmit();
+  }
+});
+document.addEventListener('submit', async event => {
+  if (event.target.id !== 'agent-form') return;
+  event.preventDefault();
+  const question = $('textarea', event.target).value.trim();
+  if (!question || thinking) return;
+  const thread = chat;
+  const history = chat.slice(-2).flatMap(t => [{role:'user',content:t.question},{role:'assistant',content:t.answer.slice(0,1200)}]);
+  const turn = {question,answer:'Checking your workspace…'};
+  thread.push(turn);
+  if (thread.length > 12) thread.shift();
+  thinking = true; refreshChat();
+  try {
+    const result = await api('/api/assistant',{method:'POST',body:{question,history,revision:app.revision}});
+    Object.assign(turn,result);
+  } catch (error) { turn.answer = error.message; }
+  finally { if (thread === chat) { thinking = false; refreshChat(); } }
+});
+
 function actions() { return `<div class="heading-actions"><button class="btn" data-action="import">${icon('upload')}Import orders</button><button class="btn btn-primary" data-action="confirmation">${icon('plus')}Add confirmation</button></div>`; }
 function heading(title, subtitle, right = actions(), eyebrow = 'Purchasing operations') { return `<div class="page-heading"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p class="subtitle">${subtitle}</p></div>${right}</div>`; }
 function metrics() {
