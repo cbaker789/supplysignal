@@ -49,10 +49,16 @@ async function routeRequest(request, env) {
   if (path === '/core.js' && request.method === 'GET') return new Response(ASSETS.core, { headers: { 'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'no-cache' } });
   if (path === '/style.css' && request.method === 'GET') return new Response(ASSETS.css, { headers: { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'no-cache' } });
   if (!path.startsWith('/api/')) throw new AppError('Page not found.', 404);
-  const owner = request.headers.get('oai-authenticated-user-id');
+  if (path.startsWith('/api/auth/')) {
+    if (env.LOCAL_MODE && env.AUTH) return env.AUTH.handle(request);
+    if (!env.LOCAL_MODE && path === '/api/auth/session' && request.method === 'GET') return json({ mode: 'hosted' });
+    throw new AppError('Account management is not available in this hosting mode.', 503);
+  }
+  const localUser = env.LOCAL_MODE ? env.AUTH?.authenticate(request) : null;
+  const owner = env.LOCAL_MODE ? localUser?.id : request.headers.get('oai-authenticated-user-id');
   if (!owner) throw new AppError('Sign in to access your workspace.', 401);
   if (!env.DB || !env.BUCKET) throw new AppError('Workspace storage is not configured.', 503);
-  const actor = request.headers.get('oai-authenticated-user-email') || 'Workspace owner';
+  const actor = localUser?.email || request.headers.get('oai-authenticated-user-email') || 'Workspace owner';
   if (!['GET', 'HEAD'].includes(request.method)) {
     if (request.headers.get('origin') && request.headers.get('origin') !== url.origin) throw new AppError('Cross-origin changes are not allowed.', 403);
     if (request.headers.get('x-supplysignal') !== '1') throw new AppError('Missing application request header.', 403);
@@ -60,7 +66,7 @@ async function routeRequest(request, env) {
   if (path === '/api/bootstrap' && request.method === 'GET') {
     const data = await loadWorkspace(env, owner);
     const documents = (await env.DB.prepare('SELECT id, filename, mime, size, created_at FROM documents WHERE owner_id = ? ORDER BY created_at DESC LIMIT 200').bind(owner).all()).results;
-    return json({ ...data, orders: analyzeAll(data.state), documents, user: { email: actor }, capabilities: { extraction: Boolean(env.EXTRACTOR_URL && env.EXTRACTOR_TOKEN), hosted: !env.LOCAL_MODE } });
+    return json({ ...data, orders: analyzeAll(data.state), documents, user: localUser || { email: actor }, capabilities: { extraction: Boolean(env.EXTRACTOR_URL && env.EXTRACTOR_TOKEN), hosted: !env.LOCAL_MODE, accounts: Boolean(env.LOCAL_MODE && env.AUTH) } });
   }
   if (path === '/api/command' && request.method === 'POST') {
     const { revision, command, payload } = await bodyJSON(request);

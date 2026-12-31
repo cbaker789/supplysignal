@@ -8,3 +8,5 @@ __pycache__/
 .DS_Store
 *.tar.gz
 *.zip
+.playwright-cli/
+output/playwright/

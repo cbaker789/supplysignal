@@ -8,6 +8,7 @@ const nativeFetch=globalThis.fetch.bind(globalThis);
 globalThis.fetch=async(input,options={})=>{
   const path=String(input);if(!path.startsWith('/api/'))return nativeFetch(input,options);
   try{
+    if(path==='/api/auth/session')return offlineJson({mode:'offline'});
     let record=await offlineRead('workspace','current');
     if(!record){record={state:demoState(),revision:0};await offlinePut('workspace',record,'current');}
     if(path==='/api/bootstrap')return offlineJson({...record,orders:analyzeAll(record.state),documents:(await offlineRead('documents')).map(({file,...meta})=>meta).reverse(),user:{email:'Browser demo'},capabilities:{extraction:false,hosted:false,offline:true}});

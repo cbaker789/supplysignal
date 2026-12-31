@@ -14,25 +14,113 @@ const avatar = name => `<span class="supplier-avatar ${supplierColor(name)}">${e
 let app = null, page = 'overview', filter = 'all', query = '', supplier = '', pageIndex = 0, activeOrder = '', busy = false, importCSV = '', chosenFile = null, selectedDocument = null, extracted = null, priorFocus = null;
 const PAGE_SIZE = 12;
 const pages = { overview: ['Overview','grid'], exceptions: ['Exceptions','alert'], orders: ['Purchase orders','box'], documents: ['Documents','file'], suppliers: ['Suppliers','building'], audit: ['Audit log','clock'] };
+let authMode = '', resetToken = '', authBusy = false;
+const accountChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('supplysignal-accounts') : null;
+if (accountChannel) accountChannel.onmessage = () => { if (authMode === 'local') location.reload(); };
+window.addEventListener('pageshow', event => { if (event.persisted && authMode === 'local') location.reload(); });
 async function api(path, options = {}) {
   const { method = 'GET', body, form } = options;
   const response = await fetch(path, { method, credentials: 'same-origin', headers: { ...(method !== 'GET' ? { 'x-supplysignal': '1' } : {}), ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : form ? { body: form } : {}) });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || 'The request could not be completed.');
+  if (!response.ok) {
+    if (response.status === 401 && authMode === 'local' && !path.startsWith('/api/auth/')) showAuth('sign-in', 'Your session expired. Please sign in again.');
+    throw new Error(data.error || 'The request could not be completed.');
+  }
   return data;
 }
 async function boot() {
   try {
+    const session = await api('/api/auth/session');
+    authMode = session.mode;
+    if (authMode === 'local') {
+      if (location.hash.startsWith('#reset-password=')) {
+        resetToken = location.hash.slice('#reset-password='.length);
+        history.replaceState(null, '', '#reset-password');
+        showAuth('reset-password'); return;
+      }
+      if (!session.user) {
+        showAuth(['create-account', 'forgot-password', 'reset-password'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'sign-in'); return;
+      }
+    }
     app = await api('/api/bootstrap');
+    document.body.classList.remove('auth-screen'); $('#auth-root').hidden = true; $('#auth-root').replaceChildren();
+    updateProfile();
     $('#storage-label').textContent = app.capabilities.offline ? 'Browser demo · saved on this device' : app.capabilities.hosted ? 'Saved to your private workspace' : 'Saved locally · SQLite workspace';
     $('#profile-mode').textContent = app.capabilities.offline ? 'Browser demo workspace' : app.capabilities.hosted ? 'Private workspace' : 'Local workspace';
     render();
-  } catch (error) { $('#main').innerHTML = `<div class="card empty-state"><div class="empty-icon">${icon('alert')}</div><h1>Workspace unavailable</h1><p>${e(error.message)}</p><button class="btn btn-primary" data-action="reload">Try again</button><p class="muted-note">If you need to sign in, <a href="/signin-with-chatgpt?return_to=%2F" target="_top">open your private workspace</a>.</p></div>`; }
+  } catch (error) {
+    if (document.body.classList.contains('auth-screen')) { formError(error.message); return; }
+    $('#main').innerHTML = `<div class="card empty-state"><div class="empty-icon">${icon('alert')}</div><h1>Workspace unavailable</h1><p>${e(error.message)}</p><button class="btn btn-primary" data-action="reload">Try again</button>${authMode === 'hosted' ? '<p class="muted-note">If you need to sign in, <a href="/signin-with-chatgpt?return_to=%2F" target="_top">open your private workspace</a>.</p>' : ''}</div>`;
+  }
 }
+function updateProfile() {
+  const name = app.user.name || (app.capabilities.offline ? 'Browser demo' : app.user.email);
+  $('#profile-name').textContent = name;
+  $('#workspace-name').textContent = app.capabilities.offline ? 'Demo workspace' : `${name.split(' ')[0]}'s workspace`;
+  document.querySelectorAll('[data-user-initials]').forEach(el => { el.textContent = initials(name); });
+  $('#account-button').hidden = !app.capabilities.accounts;
+  $('#signout-button').hidden = !app.capabilities.accounts;
+}
+function authInput(label, name, type, autocomplete, extra = '') {
+  return `<div class="field"><label for="auth-${name}">${label}</label><input id="auth-${name}" name="${name}" type="${type}" autocomplete="${autocomplete}" required ${extra}></div>`;
+}
+function passwordInput(label = 'Password', name = 'password', current = false) {
+  return authInput(label, name, 'password', current ? 'current-password' : 'new-password', `${current ? '' : 'minlength="12"'} maxlength="128"`);
+}
+function showAuth(view = 'sign-in', message = '') {
+  app = null; selectedDocument = null; extracted = null; importCSV = ''; chosenFile = null;
+  closeOverlay(); $('#main').replaceChildren(); $('#nav').replaceChildren();
+  document.body.classList.add('auth-screen'); $('#auth-root').hidden = false;
+  const titles = { 'sign-in': ['Welcome back', 'Sign in to your purchasing workspace.'], 'create-account': ['Create your account', 'Keep supplier commitments in one private workspace.'], 'forgot-password': ['Forgot your password?', 'Enter your email and we’ll prepare a reset link.'], 'reset-password': ['Choose a new password', 'Use a unique password with at least 12 characters.'] };
+  if (!titles[view]) view = 'sign-in';
+  const [title, description] = titles[view];
+  let fields = '';
+  if (view === 'create-account') fields += authInput('Full name', 'name', 'text', 'name', 'maxlength="80"');
+  if (view !== 'reset-password') fields += authInput('Email address', 'email', 'email', view === 'sign-in' ? 'username' : 'email', 'maxlength="254"');
+  if (view !== 'forgot-password') fields += passwordInput('Password', 'password', view === 'sign-in');
+  if (['create-account', 'reset-password'].includes(view)) fields += '<p class="muted-note password-hint">12–128 characters. Spaces and passphrases are welcome.</p>' + passwordInput('Confirm password', 'confirm');
+  const submitLabel = { 'sign-in': 'Sign in', 'create-account': 'Create account', 'forgot-password': 'Prepare reset email', 'reset-password': 'Reset password' }[view];
+  const missingToken = view === 'reset-password' && !resetToken;
+  $('#auth-root').innerHTML = `<div class="auth-layout"><section class="auth-story"><a class="brand" href="#sign-in" data-auth-view="sign-in"><span class="brand-mark">${icon('trend')}</span><span>Supply<span class="brand-light">Signal</span><small>PROCUREMENT INTELLIGENCE</small></span></a><div><div class="eyebrow">CLARITY IN EVERY COMMITMENT</div><h1>Better purchasing<br>starts with a<br>clearer signal.</h1><p>Keep orders, supplier confirmations, and the next steps together.</p><div class="auth-benefit">${icon('check')} Your own purchasing workspace</div><div class="auth-benefit">${icon('check')} A record of every decision</div></div><small>SupplySignal · Local desktop workspace</small></section><section class="auth-form-panel" aria-labelledby="auth-title"><div class="auth-form-inner"><div class="eyebrow">YOUR WORKSPACE</div><h2 id="auth-title" tabindex="-1">${title}</h2><p class="subtitle">${description}</p>${message ? `<div class="auth-message" role="status">${e(message)}</div>` : ''}<div id="form-error" aria-live="polite"></div>${missingToken ? '<p class="error-message">Open the complete link in your reset email, or request a new one.</p><a href="#forgot-password" data-auth-view="forgot-password">Request a new reset link</a>' : `<form id="auth-form" data-view="${view}">${fields}${view === 'sign-in' ? '<div class="auth-forgot"><a href="#forgot-password" data-auth-view="forgot-password">Forgot password?</a></div>' : ''}<button class="btn btn-primary auth-submit" type="submit" data-submit>${submitLabel}</button></form>`}${view === 'sign-in' ? '<p class="auth-switch">New to SupplySignal? <a href="#create-account" data-auth-view="create-account">Create an account</a></p>' : '<p class="auth-switch"><a href="#sign-in" data-auth-view="sign-in">Back to sign in</a></p>'}${view === 'forgot-password' ? '<div class="auth-demo-note"><strong>Demo email delivery</strong><p>No email is sent. Reset emails are saved in this project’s <code>.local/mail</code> folder. In Finder, press ⌘⇧. to show hidden folders, then open the newest HTML file.</p></div>' : '<p class="auth-footnote">Accounts and workspaces are stored on this Mac.</p>'}</div></section></div>`;
+  requestAnimationFrame(() => $('#auth-title')?.focus());
+}
+function openAccount() {
+  modal('My account', 'Manage your profile and sign-in details.', `<form id="account-profile-form">${authInput('Full name', 'name', 'text', 'name', 'maxlength="80"')}<p class="muted-note">Email: <strong>${e(app.user.email)}</strong></p><button class="btn btn-primary" data-submit type="submit">Save profile</button></form><div class="divider">CHANGE PASSWORD</div><form id="account-password-form"><input type="hidden" name="username" autocomplete="username" value="${e(app.user.email)}">${passwordInput('Current password', 'currentPassword', true)}${passwordInput('New password')}${passwordInput('Confirm new password', 'confirm')}<p class="muted-note">Changing your password signs you out on every browser. Use 12–128 characters.</p><button class="btn" data-submit type="submit">Change password</button></form>`, '<button class="btn" data-action="close">Close</button>');
+  $('#auth-name').value = app.user.name;
+}
+document.addEventListener('submit', async event => {
+  const form = event.target;
+  if (!form.matches('#auth-form,#account-profile-form,#account-password-form')) return;
+  event.preventDefault();
+  if (authBusy || !form.reportValidity()) return;
+  const data = Object.fromEntries(new FormData(form));
+  if ('confirm' in data && data.password !== data.confirm) { formError('The passwords do not match.'); return; }
+  delete data.confirm;
+  const view = form.dataset.view;
+  const action = form.id === 'account-profile-form' ? 'profile' : form.id === 'account-password-form' ? 'password' : ({ 'sign-in': 'login', 'create-account': 'register', 'forgot-password': 'forgot-password', 'reset-password': 'reset-password' })[view];
+  if (action === 'reset-password') data.token = resetToken;
+  authBusy = true; setBusy(true);
+  const feedback = $('#form-error'); if (feedback) feedback.replaceChildren();
+  try {
+    const result = await api('/api/auth/' + action, { method: 'POST', body: data });
+    if (action === 'forgot-password') {
+      showAuth('forgot-password', result.message);
+    } else if (action === 'profile') {
+      app.user = result.user; updateProfile(); closeOverlay(); toast('Profile updated.'); accountChannel?.postMessage('profile');
+    } else if (['password', 'reset-password'].includes(action)) {
+      resetToken = ''; history.replaceState(null, '', '#sign-in'); showAuth('sign-in', 'Your password has been updated. Sign in with your new password.'); accountChannel?.postMessage('signed-out');
+    } else {
+      history.replaceState(null, '', '#overview'); page = 'overview'; await boot(); accountChannel?.postMessage('signed-in');
+    }
+  } catch (error) { formError(error.message); }
+  finally { authBusy = false; setBusy(false); }
+});
 async function command(name, payload = {}) {
   if (busy) return false; busy = true; setBusy(true);
+  const workspace = app;
   try {
     const result = await api('/api/command', { method: 'POST', body: { revision: app.revision, command: name, payload } });
+    if (app !== workspace) return false;
     Object.assign(app, result); return true;
   } catch (error) { formError(error.message); return false; }
   finally { busy = false; setBusy(false); }
@@ -177,6 +265,7 @@ function openOrder(id){const o=app.orders.find(o=>o.id===id);if(!o)return;active
 function draftFollowup(){const o=app.orders.find(o=>o.id===activeOrder);if(!o)return;const subject=`Confirmation review: ${o.po} / ${o.sku}`;const draft=`Hello ${o.supplier} team,\n\nWe reviewed your confirmation for ${o.po}, line ${o.line} (${o.sku}), and identified the following changes:\n\n${o.analysis.issues.map(i=>`• ${i.label}: ${i.detail}`).join('\n')}\n\nOur original order calls for ${num(o.quantity)} ${o.unit} at ${money(o.price,o.currency)} per ${o.unit}, with delivery on ${o.requestedDate}.\n\nPlease confirm whether you can meet the original commitment, or share the best available quantities, delivery schedule, and pricing for our review.\n\nThank you,\n${o.owner||'Purchasing team'}`;modal('Supplier follow-up draft','Review the wording before sharing it with your supplier. This app does not send email.',`<div class="field"><label for="draft-subject">Subject</label><input id="draft-subject" value="${e(subject)}"></div><div class="field"><label for="draft-body">Message</label><textarea id="draft-body" rows="14">${e(draft)}</textarea></div>`,`<button class="btn" data-back-order="${e(o.id)}">Back to order</button><button class="btn btn-primary" data-action="copy-draft">Copy draft</button>`);}
 function openSettings(){modal('Workspace settings','Set the tolerances used to flag supplier changes.',`<form id="settings-form"><div class="form-grid">${field('Price increase tolerance (%)','setting-price',app.state.settings.priceTolerance,'number','min="0" max="100" step="0.1" required')}${field('Delivery delay tolerance (days)','setting-days',app.state.settings.dayTolerance,'number','min="0" max="365" step="1" required')}${field('Quantity difference tolerance (units)','setting-quantity',app.state.settings.quantityTolerance,'number','min="0" step="any" required')}</div><p class="muted-note">Flags appear when a difference exceeds the tolerance. Unit and currency mismatches always require review. Price decreases are not flagged.</p><div class="divider">WORKSPACE DATA</div><p class="muted-note">Clearing orders removes imported lines, confirmations, and workflow notes. Uploaded documents and the audit history remain.</p><button type="button" class="btn btn-danger btn-small" data-action="clear-confirm">Clear order data</button></form>`,`<button class="btn" data-action="close">Cancel</button><button class="btn btn-primary" data-action="settings-save" data-submit>Save settings</button>`);}
 document.addEventListener('click',async event=>{
+  const authLink=event.target.closest('[data-auth-view]');if(authLink){event.preventDefault();if(authBusy)return;resetToken='';history.replaceState(null,'','#'+authLink.dataset.authView);showAuth(authLink.dataset.authView);return;}
   const nav=event.target.closest('[data-page]');if(nav){move(nav.dataset.page);return;}
   const order=event.target.closest('[data-order]');if(order){openOrder(order.dataset.order);return;}
   const edit=event.target.closest('[data-edit-confirmation]');if(edit){const o=app.orders.find(x=>x.id===edit.dataset.editConfirmation);openConfirmation(o.id,o.confirmation?.sourceId||'');return;}
@@ -187,6 +276,8 @@ document.addEventListener('click',async event=>{
   const deleteDoc=event.target.closest('[data-delete-document]');if(deleteDoc){const id=deleteDoc.dataset.deleteDocument;modal('Delete this document?','This permanently removes the file from your workspace.',`<p class="muted-note">Documents attached to reviewed confirmations cannot be deleted until the source is replaced.</p>`,`<button class="btn" data-action="close">Cancel</button><button class="btn btn-danger" data-delete-confirm="${e(id)}" data-submit>Delete document</button>`);return;}
   const deleteConfirm=event.target.closest('[data-delete-confirm]');if(deleteConfirm){try{await api('/api/documents/'+deleteConfirm.dataset.deleteConfirm,{method:'DELETE'});app.documents=app.documents.filter(d=>d.id!==deleteConfirm.dataset.deleteConfirm);closeOverlay();render();toast('Document deleted.');}catch(error){formError(error.message);}return;}
   const button=event.target.closest('[data-action]');if(!button)return;const a=button.dataset.action;
+  if(a==='account'){openAccount();return;}
+  if(a==='signout'){try{await api('/api/auth/logout',{method:'POST',body:{}});accountChannel?.postMessage('signed-out');location.hash='#sign-in';location.reload();}catch(error){toast(error.message,true);}return;}
   if(a==='menu'){$('#sidebar').classList.toggle('open');return;}
   if(a==='close'){closeOverlay();return;}
   if(a==='reload'){boot();return;}
@@ -217,6 +308,6 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Tab'){const dialog=$('[role="dialog"]');if(!dialog)return;const elements=[...dialog.querySelectorAll('button:not([disabled]),input:not([type=file]),select,textarea,a[href]')].filter(el=>el.offsetParent!==null);if(!elements.length)return;const first=elements[0],last=elements.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}
 });
 document.addEventListener('submit',event=>{if(event.target.matches('#confirmation-form,#workflow-form,#settings-form'))event.preventDefault();});
-window.addEventListener('hashchange',()=>{const next=location.hash.slice(1);if(pages[next]&&next!==page)move(next);});
+window.addEventListener('hashchange',()=>{const next=location.hash.slice(1);if(authMode==='local'&&next.startsWith('reset-password=')){boot();return;}if(!app){if(authMode==='local'&&['sign-in','create-account','forgot-password'].includes(next))showAuth(next);return;}if(pages[next]&&next!==page)move(next);});
 page=pages[location.hash.slice(1)]?location.hash.slice(1):'overview';
 boot();

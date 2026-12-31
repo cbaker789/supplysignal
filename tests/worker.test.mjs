@@ -19,6 +19,8 @@ test('serves application assets and rejects unauthenticated workspace access',as
   const env=environment();const home=await worker.fetch(req('/'),env);assert.equal(home.status,200);assert.match(await home.text(),/SupplySignal/);
   const script=await worker.fetch(req('/app.js'),env);assert.equal(script.status,200);assert.match(script.headers.get('content-type'),/javascript/);
   const noAuth=await worker.fetch(req('/api/bootstrap',null),env);assert.equal(noAuth.status,401);
+  const hosted=await worker.fetch(req('/api/auth/session',null),env);assert.deepEqual(await hosted.json(),{mode:'hosted'});
+  const localSignup=await worker.fetch(req('/api/auth/register',null,{email:'test@example.com',password:'long demo password',name:'Test'}),env);assert.equal(localSignup.status,503);
   env.db.close();
 });
 test('full workflow persists imports, confirmation, resolution, audit and CSV export',async()=>{

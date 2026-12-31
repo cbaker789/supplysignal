@@ -26,9 +26,9 @@ cd supplysignal
 node scripts/dev.mjs
 ```
 
-Open `http://127.0.0.1:4173`. The development server binds loopback only and uses
-the fixed local-owner identity. Do not expose it to a network or use it as a
-multiuser production server. Durable records are stored in
+Open `http://127.0.0.1:4173` and choose **Create an account**, or sign in with an
+existing local account. The development server binds loopback only. Do not expose
+it to a network or use it as a multiuser production server. Durable records are stored in
 `.local/supplysignal.sqlite`; source documents are stored in `.local/objects`.
 Restart the server after changing source files; the startup command rebuilds it.
 
@@ -60,6 +60,57 @@ changing Node.js installations. The generated `.app` stays on your Desktop;
 its source and installer are tracked in Git so each Mac can create its own copy.
 It uses the same `.local` data as `npm run dev` and does not bundle Node.js or
 the optional AI extraction service.
+
+## Local accounts and password recovery
+
+The server and Desktop app support account creation, sign-in, sign-out, profile
+name changes, and password changes through **My account** in the sidebar. Each
+account has a separate purchasing workspace and document collection. Email
+addresses are case-insensitive; passwords must be 12–128 characters (at most
+256 UTF-8 bytes). Changing or resetting a password signs out every session.
+
+On the sign-in screen, select **Forgot password?** and enter the account email.
+For this branch, delivery is a **local demo**: no email is sent. Open the project
+folder in Finder, press **⌘⇧.** to reveal hidden folders, then open the newest
+HTML email in `.local/mail`. Its link opens the password reset form. Links expire
+after 15 minutes, work once, and are replaced when a new reset is requested.
+The same confirmation is displayed for existing and unknown accounts.
+
+Demo emails are private files accessible to the Mac's filesystem user; they are
+never served by the app or included in API responses. Keep `.local` private and
+delete old preview emails when finished. Accounts are stored in the existing
+SQLite database and survive restarts. Email ownership is **not verified** in this
+demo. Real email delivery and verification must be integrated before using these
+accounts outside local development.
+
+Passwords use Node's native scrypt with a random salt and the
+[OWASP recommended scrypt parameters](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+Session and reset tokens are random, stored only as hashes in SQLite, and expire.
+Session cookies are HttpOnly and SameSite=Strict; they use loopback HTTP for local
+development. Account mutations require same-origin application requests, and
+authentication attempts have persistent rate limits. The reset flow follows the
+[OWASP password recovery guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html)
+for expiring, single-use links and session revocation.
+
+Hosted Sites continue to use ChatGPT's trusted sign-in and account recovery;
+these local accounts are not deployed to the Cloudflare Worker. The standalone
+HTML browser demo remains account-free and uses its existing IndexedDB storage.
+
+### Moving a workspace from the earlier local version
+
+Existing data under the old `local-owner` identity is preserved and is **not
+automatically assigned to a new account**. To move it, create the intended
+account, leave that account's workspace empty, and run this once from the project
+folder (substitute its email address):
+
+```sh
+node scripts/claim-local-workspace.mjs you@example.com
+```
+
+This local administrative operation transfers the workspace and document
+ownership, refuses to overwrite an account with activity, and leaves source
+files in place. Reload the app afterward. Copy `.local` as a backup before
+transferring data you need to keep.
 
 ## Implemented workflow
 
@@ -133,6 +184,9 @@ drizzle/0000_workspace.sql   Durable workspace/document schema
 scripts/dev.mjs              Loopback server with native Node SQLite
 scripts/install-macos-launcher.mjs  Creates the Desktop/Dock application
 scripts/launch-macos.mjs      Starts or reuses the local server for the launcher
+scripts/local-auth.mjs        Local accounts, sessions, and demo password recovery
+scripts/accounts.sql          Local account schema (created automatically)
+scripts/claim-local-workspace.mjs  Explicit migration of an earlier local workspace
 scripts/build.mjs            Self-contained Cloudflare Worker build
 scripts/browser-demo.mjs     Standalone IndexedDB demo export
 services/extraction/         Optional Python document-to-vision gateway
@@ -169,6 +223,11 @@ python3 -m unittest discover -s tests -p '*_test.py'
 node scripts/browser-demo.mjs
 ```
 
+The suite also covers account registration, login/logout, local workspace
+isolation, profile updates, password changes, session expiry and revocation,
+single-use and expired reset links, concurrent reset attempts, CSRF checks, and
+persistent authentication rate limits.
+
 The suite covers the commercial discrepancy example, split deliveries, missing
 dates, unit/currency mismatches, tolerance boundaries, malformed imports, atomic
 import behavior, formula-safe exports, durable end-to-end API workflow,
@@ -179,6 +238,10 @@ In the authoring environment, local listening ports and outbound DNS were
 restricted. Automated in-process API tests passed; interactive browser QA and
 remote publication could not be completed. See `BUILD_STATUS.md` for the
 validated delivery state.
+
+The account-management branch was subsequently checked on macOS in a real
+browser: registration, profile editing, sign-out, demo password recovery, and
+sign-in after reset passed, with desktop and mobile layouts inspected.
 
 ## Before a paid customer pilot
 
