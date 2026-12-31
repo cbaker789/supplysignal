@@ -6,6 +6,7 @@
   "engines": { "node": ">=22.13" },
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "desktop": "node scripts/install-macos-launcher.mjs",
     "build": "node scripts/build.mjs",
     "test": "node scripts/build.mjs && node --test tests/*.test.mjs",
     "demo": "node scripts/browser-demo.mjs"

@@ -35,6 +35,32 @@ Restart the server after changing source files; the startup command rebuilds it.
 Optional configuration is documented in `.env.example`. Copy it to `.env.local`
 and set the values you need. Secrets and local data are ignored by Git.
 
+## Open from the macOS Desktop or Dock
+
+With Node.js 22.13 or later installed, run this once from the project folder:
+
+```sh
+npm run desktop
+```
+
+This creates **SupplySignal.app** on your Desktop. Double-click it to start the
+server in the background and open SupplySignal in your default browser. You can
+also drag the app into your Dock. No terminal command is needed for subsequent
+launches, and no Python virtual environment is required for the core app.
+
+The launcher reuses an already running server and honors `PORT` in `.env.local`
+(default: `4173`). Closing the browser leaves the server running. To stop a server
+started by the launcher, open Activity Monitor, select its **SupplySignal**
+process, and choose **Quit**. Double-click the app again to restart it, including
+after changing source files. Server output is saved in `.local/server.log`.
+
+The launcher uses this checkout and the Node.js installation that created it.
+Keep both in place, or run `npm run desktop` again after moving the project or
+changing Node.js installations. The generated `.app` stays on your Desktop;
+its source and installer are tracked in Git so each Mac can create its own copy.
+It uses the same `.local` data as `npm run dev` and does not bundle Node.js or
+the optional AI extraction service.
+
 ## Implemented workflow
 
 - CSV import with validation and a preview. Duplicate PO-number/line combinations
@@ -105,6 +131,8 @@ src/demo.mjs                 Explicitly synthetic example workspace
 src/worker.mjs               Authenticated API and document routes
 drizzle/0000_workspace.sql   Durable workspace/document schema
 scripts/dev.mjs              Loopback server with native Node SQLite
+scripts/install-macos-launcher.mjs  Creates the Desktop/Dock application
+scripts/launch-macos.mjs      Starts or reuses the local server for the launcher
 scripts/build.mjs            Self-contained Cloudflare Worker build
 scripts/browser-demo.mjs     Standalone IndexedDB demo export
 services/extraction/         Optional Python document-to-vision gateway
