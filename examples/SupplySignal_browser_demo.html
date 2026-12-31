@@ -51,6 +51,28 @@
 .agent-source:hover{border-color:var(--teal)}
 .agent-source .icon{margin-left:auto;color:var(--teal)}
 @media(max-width:540px){.topbar .sample-tag,.breadcrumb>span{display:none}.agent-source{flex-wrap:wrap}.agent-source span{flex:1}}
+
+/* Daily buyer workflow */
+.work-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.work-stat{padding:20px;text-align:left;cursor:pointer;color:var(--ink)}
+.work-stat strong{display:block;font-size:30px;margin-bottom:8px}.work-stat span{font-size:13px;color:var(--muted)}
+.work-stat:hover{border-color:var(--teal)}.view-tools,.inline-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid var(--line)}
+.view-tools label{font-size:12px}.view-tools select,.inline-tools input{padding:8px;border:1px solid var(--line);border-radius:6px;background:white;color:var(--ink)}
+.sort-button{background:none;border:0;font:inherit;color:inherit;padding:0;cursor:pointer;text-align:left}
+.table-wrap td .secondary-text{max-width:280px;white-space:normal;line-height:1.5;margin-top:4px}.compact-table td{padding-top:9px;padding-bottom:9px}
+.table-wrap input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}.selected-row{background:var(--mint)}
+.badge.waiting_supplier{background:#fff2db;color:#865f1f}.badge.escalated{background:#ffe2dc;color:#a04532}
+.mapping-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}.mapping-grid .field{min-width:0}.mapping-grid select{width:100%}
+.import-counts{display:flex;gap:20px;padding:20px 0}.import-review{max-height:320px;overflow:auto}.history-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.history-item p{line-height:1.6}.drawer table{font-size:12px}.drawer .form-grid{gap:12px}
+.review-open .drawer-backdrop{background:transparent;pointer-events:none}.review-open .drawer{pointer-events:auto;width:min(620px,100vw);box-shadow:-10px 0 40px #102d3220}.drawer .source-text{white-space:pre-wrap}.drawer .table-wrap{overflow:auto}
+.selection-count{font-size:12px;color:var(--muted)}.view-tools .btn{white-space:nowrap}details>summary{cursor:pointer;padding:10px 0;font-weight:500}button:disabled{cursor:not-allowed;opacity:.5}
+@media(min-width:1500px){.review-open .app-shell{margin-right:620px}}
+@media(max-width:950px){.work-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.mapping-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{overflow:auto}.view-tools{padding:12px}}
+@media(max-width:540px){.mapping-grid{grid-template-columns:1fr}.work-stat{padding:14px}.work-summary{gap:10px}.view-tools{gap:8px}.drawer table th,.drawer table td{padding:8px}}
+.sidebar{overflow-y:auto}.sidebar>*{flex-shrink:0}.sidebar-bottom{padding-bottom:16px}
+.row-link td:last-child,.table-wrap:has(.row-link) th:last-child{position:sticky;right:0;background:white;box-shadow:-5px 0 8px #18303208}.row-link:hover td:last-child{background:#f3f8f6}
+.table-wrap:has(.row-link) table{min-width:1100px}.table-wrap:has(.row-link) td:nth-child(5){min-width:210px}
+@media(max-height:900px){.sidebar-note{display:none}.sidebar .brand{padding-bottom:18px}.sidebar .nav-item{padding-top:10px;padding-bottom:10px}}
 </style></head>
 <body>
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -78,7 +100,7 @@
  <a class="brand" href="#overview" aria-label="SupplySignal home"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M3 20h7l5-13 6 19 4-12h4"/></svg></span><span>Supply<span class="brand-light">Signal</span><small>PROCUREMENT INTELLIGENCE</small></span></a>
  <div class="workspace-switch"><span class="workspace-icon" data-user-initials>SS</span><span><span id="workspace-name">Your workspace</span><small>Purchasing operations</small></span><span class="workspace-plan">BETA</span></div>
  <div class="nav-label">WORKSPACE</div><nav id="nav" aria-label="Main navigation"></nav>
- <div class="sidebar-bottom"><div class="sidebar-note"><span class="note-icon">✦</span><strong>Every change. One clear view.</strong><p>Supplier commitments, connected to the orders that matter.</p></div><button class="nav-item settings-button" data-action="settings"><svg class="icon"><use href="#i-settings"/></svg>Workspace settings</button><button class="nav-item" id="account-button" data-action="account" hidden>My account</button><button class="nav-item" id="signout-button" data-action="signout" hidden>Sign out</button><div class="profile"><span class="avatar" data-user-initials>SS</span><div><span id="profile-name">Workspace owner</span><small id="profile-mode">Personal workspace</small></div><span class="profile-status" title="Workspace available"></span></div></div>
+ <div class="sidebar-bottom"><div class="sidebar-note"><span class="note-icon">✦</span><strong>Every change. One clear view.</strong><p>Supplier commitments, connected to the orders that matter.</p></div><button class="nav-item settings-button" data-action="settings"><svg class="icon"><use href="#i-settings"/></svg>Workspace settings</button><button class="nav-item" id="team-button" data-action="team" hidden>Team and workspaces</button><button class="nav-item" id="account-button" data-action="account" hidden>My account</button><button class="nav-item" id="signout-button" data-action="signout" hidden>Sign out</button><div class="profile"><span class="avatar" data-user-initials>SS</span><div><span id="profile-name">Workspace owner</span><small id="profile-mode">Personal workspace</small></div><span class="profile-status" title="Workspace available"></span></div></div>
 </aside>
 <div class="app-shell"><header class="topbar"><div class="breadcrumb"><button class="icon-button mobile-menu" data-action="menu" aria-label="Toggle navigation"><svg class="icon"><use href="#i-menu"/></svg></button><span>Workspace</span><span class="crumb-separator">/</span><strong id="page-label">Overview</strong></div><div class="topbar-right"><button class="btn btn-small ask-agent" data-page="assistant"><svg class="icon"><use href="#i-spark"/></svg>Ask AI</button><span class="sample-tag" id="sample-tag" hidden>Sample workspace</span><span class="top-date" id="today"></span><span class="top-avatar" data-user-initials>SS</span></div></header><main id="main" tabindex="-1"><div class="loading"><span class="spinner"></span>Opening your workspace…</div></main><footer class="app-footer"><span>SupplySignal <span class="footer-dot">·</span> A clearer signal for purchasing.</span><span id="storage-label">Connecting to workspace…</span></footer></div>
 <main id="auth-root" hidden></main>
@@ -87,7 +109,7 @@
   constructor(message, status = 400) { super(message); this.status = status; }
 }
 const DEFAULT_SETTINGS = Object.freeze({ priceTolerance: 2, dayTolerance: 0, quantityTolerance: 0 });
-const validStatuses = new Set(['open', 'in_review', 'resolved']);
+const validStatuses = new Set(['open', 'in_review', 'waiting_supplier', 'escalated', 'resolved']);
 function text(value, max = 200) { return String(value ?? '').trim().slice(0, max); }
 function date(value, required = true) {
   if (!value && !required) return '';
@@ -113,7 +135,7 @@ function currency(value) {
   return s;
 }
 function emptyState() { return { orders: [], audit: [], settings: { ...DEFAULT_SETTINGS }, demo: false }; }
-function parseCSV(input) {
+function parseCSV(input, mapping = null, requireColumns = true) {
   if (typeof input !== 'string' || input.length > 1e6) throw new AppError('CSV must be smaller than 1 MB.');
   const rows = []; let row = [], cell = '', quoted = false;
   input = input.replace(/^\uFEFF/, '');
@@ -136,10 +158,13 @@ function parseCSV(input) {
   const headers = rows.shift().map(h => h.toLowerCase().replace(/[ -]+/g, '_'));
   if (new Set(headers).size !== headers.length) throw new AppError('CSV contains duplicate column names.');
   const required = ['po_number', 'line', 'supplier', 'sku', 'quantity', 'unit_price', 'delivery_date'];
-  for (const h of required) if (!headers.includes(h)) throw new AppError(`Missing CSV column: ${h}.`);
+  const mappedHeaders = mapping ? Object.keys(mapping).filter(k => mapping[k]) : headers;
+  for (const h of requireColumns ? required : []) if (!mappedHeaders.includes(h)) throw new AppError(`Missing CSV column: ${h}.`);
   return rows.map((r, i) => {
     if (r.length !== headers.length) throw new AppError(`CSV row ${i + 2} has ${r.length} columns; expected ${headers.length}.`);
-    return Object.fromEntries(headers.map((h, j) => [h, r[j]]));
+    const raw = Object.fromEntries(headers.map((h, j) => [h, r[j]]));
+    if (!mapping) return raw;
+    return Object.fromEntries(Object.entries(mapping).filter(([k,v]) => v).map(([k,v]) => { if (!headers.includes(v)) throw new AppError(`Mapped column not found: ${v}.`); return [k, raw[v]]; }));
   });
 }
 function normalizeOrder(r) {
@@ -199,21 +224,93 @@ function applyCommand(current, command, p, actor, now = new Date().toISOString()
   const state = structuredClone(current); let message = '', subject = '';
   if (!p || typeof p !== 'object' || Array.isArray(p)) throw new AppError('Invalid command payload.');
   if (command === 'import') {
-    const incoming = parseCSV(p.csv).map(normalizeOrder); const seen = new Set();
-    for (const o of incoming) { if (seen.has(o.id)) throw new AppError(`Duplicate PO line: ${o.po}, line ${o.line}.`); seen.add(o.id); }
-    const existing = new Map(state.orders.map(o => [o.id, o]));
-    for (const o of incoming) if (existing.has(o.id)) throw new AppError(`PO ${o.po}, line ${o.line} already exists. Import new lines only to preserve reviewed confirmations.`);
-    if (state.orders.length + incoming.length > 5000) throw new AppError('This pilot workspace supports up to 5,000 order lines.');
-    state.orders.push(...incoming); message = `Imported ${incoming.length} purchase-order lines`; subject = 'CSV import';
+    const preview = previewImport(state, p.csv, p.mapping);
+    if (p.mode !== 'refresh' && preview.lines.some(l => l.kind !== 'new')) throw new AppError('A PO line already exists. Choose refresh mode to preserve reviewed data while updating PO fields.');
+    if (state.orders.length + preview.counts.new > 5000) throw new AppError('This pilot workspace supports up to 5,000 order lines.');
+    for (const entry of preview.lines) {
+      if (entry.kind === 'new') state.orders.push(entry.order);
+      else if (entry.kind === 'changed') {
+        const old = state.orders.find(o => o.id === entry.order.id);
+        old.originalPO ||= poSnapshot(old);
+        old.poHistory ||= [];
+        old.poHistory.push({ at: now, actor, before: poSnapshot(old), changed: entry.changed });
+        Object.assign(old, poSnapshot(entry.order));
+        // Ownership and buyer decisions are not ERP fields. Re-review changed commitments.
+        old.status = 'open';
+      }
+    }
+    message = `Imported ${preview.counts.new} new, updated ${preview.counts.changed}, unchanged ${preview.counts.unchanged} purchase-order lines`; subject = 'CSV import';
+  } else if (command === 'import-template') {
+    const name = text(p.name, 80); if (!name) throw new AppError('Name this import template.');
+    const mapping = Object.fromEntries(IMPORT_COLUMNS.map(k => [k, text(p.mapping?.[k], 120)]));
+    for (const k of IMPORT_COLUMNS.slice(0, 7)) if (!mapping[k]) throw new AppError(`Map ${k} first.`);
+    state.importTemplates ||= [];
+    state.importTemplates = state.importTemplates.filter(t => t.name !== name);
+    if (state.importTemplates.length >= 20) throw new AppError('Up to 20 import templates per workspace.');
+    state.importTemplates.push({ name, mapping }); message = 'Saved import template'; subject = name;
   } else if (command === 'confirmation') {
     const order = state.orders.find(o => o.id === p.id); if (!order) throw new AppError('Order line not found.', 404);
+    order.confirmationHistory ||= [];
+    if (order.confirmation) order.confirmationHistory.push(structuredClone(order.confirmation));
     order.confirmation = normalizeConfirmation(p.confirmation); order.status = 'open';
     message = 'Reviewed and saved supplier confirmation'; subject = `${order.po} · ${order.sku}`;
   } else if (command === 'update') {
     const order = state.orders.find(o => o.id === p.id); if (!order) throw new AppError('Order line not found.', 404);
     if (!validStatuses.has(p.status)) throw new AppError('Choose a valid workflow status.');
+    if (p.status === 'resolved' && !text(p.notes, 3000)) throw new AppError('Add a resolution reason before closing this line.');
+    if (p.status === 'resolved' && order.status !== 'resolved') { order.decisions ||= []; order.decisions.push({ id: crypto.randomUUID(), action: 'close', reason: text(p.notes, 3000), actor, at: now, proposal: structuredClone(order.confirmation) }); }
     order.status = p.status; order.owner = text(p.owner, 100); order.notes = text(p.notes, 3000);
+    order.nextAction = text(p.nextAction, 300); order.followUpDate = date(p.followUpDate, false);
     message = `Updated workflow to ${p.status.replace('_', ' ')}`; subject = `${order.po} · ${order.sku}`;
+  } else if (command === 'bulk-assign') {
+    if (!Array.isArray(p.ids) || !p.ids.length || p.ids.length > 200) throw new AppError('Select between 1 and 200 lines.');
+    const owner = text(p.owner, 100); if (!owner) throw new AppError('Choose an owner.');
+    for (const id of new Set(p.ids)) { const o = state.orders.find(o => o.id === id); if (!o) throw new AppError('Order line not found.', 404); o.owner = owner; }
+    message = `Assigned ${new Set(p.ids).size} lines to ${owner}`; subject = 'Work queue';
+  } else if (command === 'decision') {
+    const o = state.orders.find(o => o.id === p.id); if (!o) throw new AppError('Order line not found.', 404);
+    const reason = text(p.reason, 3000); if (!reason) throw new AppError('Record the reason for this decision.');
+    const statuses = { accept: 'resolved', correction: 'waiting_supplier', escalate: 'escalated', close: 'resolved' };
+    if (!statuses[p.action]) throw new AppError('Choose a valid decision.');
+    if (p.action === 'accept' && !o.confirmation) throw new AppError('Review a supplier proposal before accepting it.');
+    if (p.action === 'accept' && (o.unit !== o.confirmation.unit || o.currency !== o.confirmation.currency)) throw new AppError('Resolve unit and currency mismatches before accepting.');
+    if (p.action === 'accept' && o.confirmation.quantity < receiptSummary(o).received) throw new AppError('The proposed quantity is below the amount already received. Correct receipts or request a revised proposal.');
+    if (p.action === 'accept') o.acceptedCommitment = { ...structuredClone(o.confirmation), acceptedAt: now, acceptedBy: actor };
+    o.decisions ||= []; o.decisions.push({ id: crypto.randomUUID(), action: p.action, reason, actor, at: now, proposal: structuredClone(o.confirmation) });
+    o.status = statuses[p.action];
+    message = { accept: 'Accepted supplier change', correction: 'Requested supplier correction', escalate: 'Escalated order line', close: 'Closed order line with reason' }[p.action]; subject = `${o.po} · ${o.sku}`;
+  } else if (command === 'contact') {
+    const supplier = text(p.supplier); if (!state.orders.some(o => o.supplier === supplier)) throw new AppError('Supplier not found.');
+    const email = text(p.email, 254); if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new AppError('Enter a valid supplier email.');
+    state.contacts ||= []; state.contacts = state.contacts.filter(c => c.supplier !== supplier);
+    state.contacts.push({ supplier, name: text(p.name, 100), email, phone: text(p.phone, 50) });
+    message = 'Updated supplier contact'; subject = supplier;
+  } else if (command === 'correspondence') {
+    const o = state.orders.find(o => o.id === p.id); if (!o) throw new AppError('Order line not found.', 404);
+    if (!['draft', 'sent', 'reply', 'call'].includes(p.kind)) throw new AppError('Choose a correspondence type.');
+    const body = text(p.body, 6000); if (!body) throw new AppError('Enter a message or call note.');
+    const occurredOn = date(p.occurredOn || now.slice(0,10)); if (occurredOn > now.slice(0,10)) throw new AppError('Contact date cannot be in the future.');
+    o.correspondence ||= []; o.correspondence.push({ id: crypto.randomUUID(), kind: p.kind, subject: text(p.subject, 200), body, occurredOn, at: now, actor });
+    if (p.kind !== 'draft') o.lastContact = [o.lastContact || '', occurredOn].sort().at(-1);
+    if (p.followUpDate !== undefined) o.followUpDate = date(p.followUpDate, false);
+    if (p.kind === 'sent') o.status = 'waiting_supplier';
+    if (p.kind === 'reply') o.status = 'in_review';
+    message = `Recorded ${p.kind === 'draft' ? 'follow-up draft' : p.kind === 'sent' ? 'sent email' : p.kind === 'reply' ? 'supplier reply' : 'supplier call'}`; subject = `${o.po} · ${o.sku}`;
+  } else if (command === 'receipt') {
+    const o = state.orders.find(o => o.id === p.id); if (!o) throw new AppError('Order line not found.', 404);
+    const quantity = number(p.quantity, 'Received quantity', { positive: true }), receivedDate = date(p.receivedDate);
+    if (receivedDate > now.slice(0,10)) throw new AppError('Receipt date cannot be in the future.');
+    const target = o.acceptedCommitment || o;
+    if (receiptSummary(o).received + quantity > target.quantity) throw new AppError('Receipt exceeds the outstanding quantity. Review the accepted quantity first.');
+    if (p.sourceId && typeof p.sourceId !== 'string') throw new AppError('Choose a valid packing slip.');
+    o.receipts ||= []; o.receipts.push({ id: crypto.randomUUID(), quantity, receivedDate, reference: text(p.reference, 120), sourceId: text(p.sourceId, 100), notes: text(p.notes, 1000), actor, at: now, dueDate: target.deliveryDate || o.requestedDate });
+    message = `Received ${quantity} ${o.unit}`; subject = `${o.po} · ${o.sku}`;
+  } else if (command === 'void-receipt') {
+    const o = state.orders.find(o => o.id === p.id), receipt = o?.receipts?.find(r => r.id === p.receiptId);
+    if (!receipt || receipt.voidedAt) throw new AppError('Active receipt not found.');
+    if (!text(p.reason, 1000)) throw new AppError('Give a reason for correcting this receipt.');
+    receipt.voidedAt = now; receipt.voidedBy = actor; receipt.voidReason = text(p.reason, 1000);
+    message = 'Voided receipt with correction reason'; subject = `${o.po} · ${o.sku}`;
   } else if (command === 'settings') {
     state.settings = { priceTolerance: number(p.priceTolerance, 'Price tolerance'), dayTolerance: number(p.dayTolerance, 'Day tolerance'), quantityTolerance: number(p.quantityTolerance, 'Quantity tolerance') };
     if (state.settings.priceTolerance > 100 || state.settings.dayTolerance > 365 || !Number.isInteger(state.settings.dayTolerance)) throw new AppError('Price tolerance must be at most 100%; day tolerance must be a whole number up to 365.');
@@ -222,13 +319,54 @@ function applyCommand(current, command, p, actor, now = new Date().toISOString()
     state.orders = []; state.demo = false; message = 'Cleared order lines'; subject = 'Workspace';
   } else throw new AppError('Unknown command.');
   state.audit.unshift({ id: crypto.randomUUID(), at: now, actor: text(actor, 150), message, subject });
-  state.audit = state.audit.slice(0, 1000);
+  // Retain every event. The workspace size limit prevents writes rather than discarding history.
   return state;
 }
 function csvCell(value) { let s = String(value ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replaceAll('"', '""') + '"'; }
 function exportCSV(state) {
-  const headers = ['po_number', 'line', 'supplier', 'sku', 'quantity', 'unit_price', 'currency', 'unit', 'delivery_date', 'confirmed_quantity', 'confirmed_price', 'confirmed_delivery_date', 'status', 'owner', 'exceptions', 'notes'];
-  return [headers, ...analyzeAll(state).map(o => [o.po, o.line, o.supplier, o.sku, o.quantity, o.price, o.currency, o.unit, o.requestedDate, o.confirmation?.quantity ?? '', o.confirmation?.price ?? '', o.confirmation?.deliveryDate || '', o.status, o.owner, o.analysis.issues.map(i => i.label).join('; '), o.notes])].map(r => r.map(csvCell).join(',')).join('\r\n');
+  const headers = ['po_number', 'line', 'supplier', 'sku', 'quantity', 'unit_price', 'currency', 'unit', 'delivery_date', 'confirmed_quantity', 'confirmed_price', 'confirmed_delivery_date', 'status', 'owner', 'exceptions', 'notes', 'next_action', 'follow_up_date', 'last_contact', 'received_quantity', 'outstanding_quantity', 'accepted_quantity', 'accepted_delivery_date'];
+  return [headers, ...analyzeAll(state).map(o => [o.po, o.line, o.supplier, o.sku, o.quantity, o.price, o.currency, o.unit, o.requestedDate, o.confirmation?.quantity ?? '', o.confirmation?.price ?? '', o.confirmation?.deliveryDate || '', o.status, o.owner, o.analysis.issues.map(i => i.label).join('; '), o.notes, o.nextAction || '', o.followUpDate || '', o.lastContact || '', receiptSummary(o).received, receiptSummary(o).outstanding, o.acceptedCommitment?.quantity ?? '', o.acceptedCommitment?.deliveryDate || ''])].map(r => r.map(csvCell).join(',')).join('\r\n');
+}
+
+const IMPORT_COLUMNS = ['po_number','line','supplier','sku','quantity','unit_price','delivery_date','description','currency','unit','owner'];
+const PO_FIELDS = ['po','line','supplier','sku','description','quantity','price','currency','unit','requestedDate'];
+function poSnapshot(order) { return Object.fromEntries(PO_FIELDS.map(k => [k, order[k]])); }
+function previewImport(state, csv, mapping = null) {
+  const seen = new Set(), existing = new Map(state.orders.map(o => [o.id, o]));
+  const incoming = parseCSV(csv, mapping).map(row => {
+    const previous = existing.get(`${text(row.po_number,60)}::${text(row.line,30)}`);
+    const preserved = previous ? { description: previous.description, currency: previous.currency, unit: previous.unit } : {};
+    return normalizeOrder({ ...preserved, ...row });
+  });
+  const counts = { new: 0, changed: 0, unchanged: 0 };
+  const lines = incoming.map(order => {
+    if (seen.has(order.id)) throw new AppError(`Duplicate PO line: ${order.po}, line ${order.line}.`); seen.add(order.id);
+    const previous = existing.get(order.id);
+    if (previous && ['supplier','sku','unit','currency'].some(k => previous[k] !== order[k])) throw new AppError(`${order.po}, line ${order.line}: supplier, SKU, unit or currency changed. Review this identity change separately before importing.`);
+    const changed = previous ? PO_FIELDS.filter(k => previous[k] !== order[k]) : [];
+    const kind = previous ? changed.length ? 'changed' : 'unchanged' : 'new'; counts[kind]++;
+    return { order, kind, changed, previous: previous ? poSnapshot(previous) : null };
+  });
+  return { counts, lines };
+}
+function receiptSummary(order) {
+  const receipts = (order.receipts || []).filter(r => !r.voidedAt);
+  const received = receipts.reduce((sum, r) => sum + r.quantity, 0);
+  const target = order.acceptedCommitment?.quantity ?? order.quantity;
+  const late = receipts.filter(r => r.receivedDate > (r.dueDate || order.requestedDate)).reduce((sum,r) => sum + r.quantity, 0);
+  return { received, outstanding: Math.max(0, target - received), late, complete: received >= target, onTimeQuantity: received - late };
+}
+function workMatches(order, view, user, today = new Date().toISOString().slice(0,10)) {
+  const active = order.status !== 'resolved';
+  if (view === 'mine') return active && Boolean(order.owner) && [user?.email,user?.name].filter(Boolean).some(v => v.toLowerCase() === order.owner.toLowerCase());
+  if (view === 'overdue') return active && Boolean(order.followUpDate) && order.followUpDate < today;
+  if (view === 'unconfirmed') return !order.confirmation && active && order.requestedDate <= new Date(Date.parse(today+'T00:00:00Z') + 7 * 86400000).toISOString().slice(0,10);
+  if (view === 'waiting') return order.status === 'waiting_supplier';
+  if (view === 'receiving') return receiptSummary(order).outstanding > 0;
+  return active;
+}
+function documentReferenced(state, id) {
+  return state.orders.some(o => [o.confirmation, o.acceptedCommitment, ...(o.confirmationHistory || []), ...(o.decisions || []).map(d => d.proposal), ...(o.receipts || [])].some(c => c?.sourceId === id));
 }
 
 function demoState() {
@@ -352,7 +490,7 @@ globalThis.fetch=async(input,options={})=>{
     }
     const match=path.match(/^\/api\/documents\/([a-zA-Z0-9-]+)$/);
     if(match&&options.method==='DELETE'){
-      if(record.state.orders.some(o=>o.confirmation?.sourceId===match[1]))throw new AppError('This document is attached to a reviewed confirmation. Replace that source before deleting it.');
+      if(documentReferenced(record.state,match[1]))throw new AppError('This document is retained as order evidence and cannot be deleted.');
       const db=await offlineDB;await new Promise((resolve,reject)=>{const tx=db.transaction('documents','readwrite');tx.objectStore('documents').delete(match[1]);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});return offlineJson({ok:true});
     }
     throw new AppError('This action requires the server application.',503);
@@ -371,21 +509,21 @@ const money = (n, c = 'USD', compact = false) => { try { return new Intl.NumberF
 const num = n => Number(n).toLocaleString('en-US');
 const fmtDate = s => s ? new Date(s + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : 'Not provided';
 const fullDate = s => new Date(s).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-const statusLabel = s => ({ open: 'Open', in_review: 'In review', resolved: 'Resolved' }[s] || s);
+const statusLabel = s => ({ open: 'Open', in_review: 'In review', waiting_supplier: 'Waiting on supplier', escalated: 'Escalated', resolved: 'Resolved' }[s] || s);
 const suppliers = () => [...new Set(app.orders.map(o => o.supplier))].sort();
 const supplierColor = name => ['','amber','violet','teal'][Math.max(0, suppliers().indexOf(name)) % 4];
 const initials = name => name.split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
 const avatar = name => `<span class="supplier-avatar ${supplierColor(name)}">${e(initials(name))}</span>`;
 let app = null, page = 'overview', filter = 'all', query = '', supplier = '', pageIndex = 0, activeOrder = '', busy = false, importCSV = '', chosenFile = null, selectedDocument = null, extracted = null, priorFocus = null;
 const PAGE_SIZE = 12;
-const pages = { overview: ['Overview','grid'], assistant: ['AI assistant','spark'], exceptions: ['Exceptions','alert'], orders: ['Purchase orders','box'], documents: ['Documents','file'], suppliers: ['Suppliers','building'], audit: ['Audit log','clock'] };
+const pages = { work: ['My work today','check'], receiving: ['Receiving','box'], overview: ['Overview','grid'], assistant: ['AI assistant','spark'], exceptions: ['Exceptions','alert'], orders: ['Purchase orders','box'], documents: ['Documents','file'], suppliers: ['Suppliers','building'], audit: ['Audit log','clock'] };
 let authMode = '', resetToken = '', authBusy = false;
 const accountChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('supplysignal-accounts') : null;
 if (accountChannel) accountChannel.onmessage = () => { if (authMode === 'local') location.reload(); };
 window.addEventListener('pageshow', event => { if (event.persisted && authMode === 'local') location.reload(); });
 async function api(path, options = {}) {
   const { method = 'GET', body, form } = options;
-  const response = await fetch(path, { method, credentials: 'same-origin', headers: { ...(method !== 'GET' ? { 'x-supplysignal': '1' } : {}), ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : form ? { body: form } : {}) });
+  const response = await fetch(path, { method, credentials: 'same-origin', headers: { ...(app?.workspace?.id && path !== '/api/bootstrap' && !path.startsWith('/api/auth/') ? { 'x-supplysignal-workspace': app.workspace.id } : {}), ...(method !== 'GET' ? { 'x-supplysignal': '1' } : {}), ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : form ? { body: form } : {}) });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     if (response.status === 401 && authMode === 'local' && !path.startsWith('/api/auth/')) showAuth('sign-in', 'Your session expired. Please sign in again.');
@@ -409,6 +547,8 @@ async function boot() {
       }
     }
     app = await api('/api/bootstrap');
+    if (app.capabilities.team) app.team = await api('/api/team');
+    loadPreferences();
     document.body.classList.remove('auth-screen'); $('#auth-root').hidden = true; $('#auth-root').replaceChildren();
     updateProfile();
     $('#storage-label').textContent = app.capabilities.offline ? 'Browser demo · saved on this device' : app.capabilities.hosted ? 'Saved to your private workspace' : 'Saved locally · SQLite workspace';
@@ -422,9 +562,10 @@ async function boot() {
 function updateProfile() {
   const name = app.user.name || (app.capabilities.offline ? 'Browser demo' : app.user.email);
   $('#profile-name').textContent = name;
-  $('#workspace-name').textContent = app.capabilities.offline ? 'Demo workspace' : `${name.split(' ')[0]}'s workspace`;
+  $('#workspace-name').textContent = app.team?.workspaces.find(w => w.id === app.workspace.id)?.name || (app.capabilities.offline ? 'Demo workspace' : `${name.split(' ')[0]}'s workspace`);
   document.querySelectorAll('[data-user-initials]').forEach(el => { el.textContent = initials(name); });
   $('#account-button').hidden = !app.capabilities.accounts;
+  $('#team-button').hidden = !app.capabilities.team;
   $('#signout-button').hidden = !app.capabilities.accounts;
 }
 function authInput(label, name, type, autocomplete, extra = '') {
@@ -521,7 +662,7 @@ document.addEventListener('submit', async event => {
     } else if (['password', 'reset-password'].includes(action)) {
       resetToken = ''; history.replaceState(null, '', '#sign-in'); showAuth('sign-in', 'Your password has been updated. Sign in with your new password.'); accountChannel?.postMessage('signed-out');
     } else {
-      history.replaceState(null, '', '#overview'); page = 'overview'; await boot(); accountChannel?.postMessage('signed-in');
+      history.replaceState(null, '', '#work'); page = 'work'; await boot(); accountChannel?.postMessage('signed-in');
     }
   } catch (error) { formError(error.message); }
   finally { authBusy = false; setBusy(false); }
@@ -536,7 +677,7 @@ async function command(name, payload = {}) {
   } catch (error) { formError(error.message); return false; }
   finally { busy = false; setBusy(false); }
 }
-function setBusy(value) { document.querySelectorAll('[data-submit]').forEach(b => { b.disabled = value; }); }
+function setBusy(value) { document.querySelectorAll('[data-submit]').forEach(b => { if (value) { if (!('busyDisabled' in b.dataset)) b.dataset.busyDisabled = String(b.disabled); b.disabled = true; } else if ('busyDisabled' in b.dataset) { b.disabled = b.dataset.busyDisabled === 'true'; delete b.dataset.busyDisabled; } }); }
 function toast(message, error = false) {
   $('#toast-root').innerHTML = `<div class="toast${error ? ' error' : ''}" role="status">${icon(error ? 'alert' : 'check')}<span>${e(message)}</span></div>`;
   clearTimeout(toast.timer); toast.timer = setTimeout(() => $('#toast-root').replaceChildren(), 5500);
@@ -555,9 +696,10 @@ function render() {
   $('#nav').innerHTML = Object.entries(pages).map(([id,[label, image]]) => `<button class="nav-item${page === id ? ' active' : ''}" data-page="${id}" ${page === id ? 'aria-current="page"' : ''}>${icon(image)}<span>${label}</span>${id === 'exceptions' && open.length ? `<span class="nav-count">${open.length}</span>` : ''}</button>`).join('');
   $('#page-label').textContent = pages[page][0]; $('#sample-tag').hidden = !app.state.demo;
   $('#today').textContent = new Date().toLocaleDateString('en-US',{ month:'short',day:'numeric',year:'numeric' });
-  const renderers = { assistant: assistantPage, overview: overview, orders: orderPage, exceptions: orderPage, documents: documentPage, suppliers: supplierPage, audit: auditPage };
+  const renderers = { work: workPage, receiving: receivingPage, assistant: assistantPage, overview: overview, orders: orderPage, exceptions: orderPage, documents: documentPage, suppliers: supplierPage, audit: auditPage };
   $('#main').innerHTML = renderers[page]();
   bindSearch();
+  applyPermissions();
 }
 let chat = [], thinking = false;
 function clearChat() { chat = []; thinking = false; }
@@ -631,7 +773,7 @@ function metrics() {
   const currencies = [...new Set(open.map(o => o.currency))];
   const flaggedValue = currencies.length > 1 ? `${currencies.length}<small>currencies</small>` : money(open.reduce((s,o) => s + o.quantity * o.price,0), currencies[0] || 'USD', true);
   const awaiting = app.orders.filter(o => !o.confirmation).length;
-  const data = [ ['Open exceptions', open.length, 'alert', 'alert', `<span class="tiny-dot"></span><span class="emphasis">${critical} critical</span><span>require attention</span>`], ['Order value flagged', flaggedValue, 'trend','green', `${currencies.length > 1 ? 'See each currency in purchase orders' : 'Original value of open flagged lines'}`], ['Awaiting confirmation', awaiting, 'clock','', `${awaiting ? 'Supplier response still needed' : 'All order lines accounted for'}`], ['Suppliers monitored', suppliers().length, 'building','', `${app.orders.length} active purchase-order lines`] ];
+  const data = [ ['Open exceptions', open.length, 'alert', 'alert', `<span class="tiny-dot"></span><span class="emphasis">${critical} critical</span><span>require attention</span>`], ['PO value flagged', flaggedValue, 'trend','green', `${currencies.length > 1 ? 'See each currency in purchase orders' : 'Current PO value of open flagged lines'}`], ['Awaiting confirmation', awaiting, 'clock','', `${awaiting ? 'Supplier response still needed' : 'All order lines accounted for'}`], ['Suppliers monitored', suppliers().length, 'building','', `${app.orders.length} active purchase-order lines`] ];
   return `<div class="metrics">${data.map(([label,val,img,cls,meta]) => `<div class="metric"><div class="metric-top"><span>${label}</span><span class="metric-icon ${cls}">${icon(img)}</span></div><div class="metric-value">${val}</div><div class="metric-meta">${meta}</div></div>`).join('')}</div>`;
 }
 function welcome() { return `<div class="card empty-state"><div class="empty-icon">${icon('box')}</div><h2>Your purchasing workspace starts here.</h2><p>Import open purchase orders, add supplier confirmations, and turn changes in quantity, price, or delivery into a clear action list.</p><div class="empty-actions"><button class="btn btn-primary" data-action="demo" data-submit>${icon('spark')}Explore sample workspace</button><button class="btn" data-action="import">${icon('upload')}Import your orders</button></div><p class="muted-note">The sample contains synthetic records for an industrial distributor.</p></div>`; }
@@ -641,10 +783,12 @@ function overview() {
   const attention = sorted(app.orders.filter(o => o.analysis.issues.length && o.status !== 'resolved')).slice(0,5);
   return title + metrics() + `<section class="card"><div class="card-head"><div><h2>Needs your attention <span class="pill-count">${app.orders.filter(o => o.analysis.issues.length && o.status !== 'resolved').length}</span></h2><p>Supplier changes, prioritized for review.</p></div><button class="btn btn-small" data-page="exceptions">${icon('filter')}View all exceptions</button></div>${attention.length ? table(attention) : '<div class="empty-state"><h2>You’re all caught up.</h2><p>There are no unresolved discrepancies in reviewed confirmations.</p></div>'}<div class="card-foot"><span>Compared against your purchase-order commitments</span><span>Updated ${new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span></div></section><div class="lower-grid">${mixCard()}${supplierPulse()}${activityCard()}</div>`;
 }
-function sorted(list) { const rank = { critical:0, high:1, medium:2, awaiting:3, clear:4 }; return [...list].sort((a,b) => rank[a.analysis.severity] - rank[b.analysis.severity] || a.requestedDate.localeCompare(b.requestedDate)); }
+function sorted(list) { if (tableSort !== 'priority') return [...list].sort((a,b) => String(a[tableSort] || '').localeCompare(String(b[tableSort] || ''), undefined, { numeric: true }) * sortDirection); const rank = { critical:0, high:1, medium:2, awaiting:3, clear:4 }; return [...list].sort((a,b) => rank[a.analysis.severity] - rank[b.analysis.severity] || a.requestedDate.localeCompare(b.requestedDate)); }
 function table(list, all = false) {
-  return `<div class="table-wrap"><table><thead><tr><th>Purchase order / supplier</th><th>Item</th><th>Delivery commitment</th><th>${all ? 'Workflow / exceptions' : 'What changed'}</th><th>${all ? 'Order value' : 'Priority'}</th><th><span class="visually-hidden">Review</span></th></tr></thead><tbody>${list.map(o => `<tr class="row-link" data-order="${e(o.id)}" tabindex="0" role="button" aria-label="Review ${e(o.po)}, ${e(o.sku)}"><td><div class="order-cell">${avatar(o.supplier)}<div><div class="primary-text mono">${e(o.po)} <span class="secondary-text">· ${e(o.line)}</span></div><div class="secondary-text">${e(o.supplier)}</div></div></div></td><td><div class="primary-text mono">${e(o.sku)}</div><div class="secondary-text">${num(o.quantity)} ${e(o.unit)}</div></td><td><div class="commitment">${o.confirmation?.deliveryDate && o.confirmation.deliveryDate !== o.requestedDate ? `<span class="old">${fmtDate(o.requestedDate)}</span><span class="${o.analysis.daysLate > 0 ? 'late' : ''}">${fmtDate(o.confirmation.deliveryDate)}</span>` : fmtDate(o.requestedDate)}</div>${!o.confirmation ? '<div class="secondary-text">Requested · unconfirmed</div>' : !o.confirmation.deliveryDate ? '<div class="secondary-text">Delivery date needed</div>' : ''}</td><td><div class="badges">${all && o.status !== 'open' ? `<span class="badge ${o.status}">${statusLabel(o.status)}</span>` : ''}${o.analysis.issues.length ? o.analysis.issues.map(i => `<span class="badge ${i.type}">${e(i.label)}</span>`).join('') : `<span class="badge ${o.confirmation ? 'clear' : 'awaiting'}">${o.confirmation ? 'Matches PO' : 'Awaiting confirmation'}</span>`}</div></td><td>${all ? `<span class="primary-text">${money(o.quantity*o.price,o.currency,true)}</span>` : `<span class="priority ${o.analysis.severity}">${o.analysis.severity[0].toUpperCase() + o.analysis.severity.slice(1)}</span>`}</td><td class="row-chevron">${icon('chevron')}</td></tr>`).join('')}</tbody></table></div>`;
+  const header=(label,key)=>`<th aria-sort="${tableSort===key?(sortDirection===1?'ascending':'descending'):'none'}"><button class="sort-button" data-sort="${key}">${label}${tableSort===key?(sortDirection===1?' ↑':' ↓'):''}</button></th>`;
+  return `<div class="table-wrap ${compactTable?'compact-table':''}"><table><thead><tr><th><input type="checkbox" data-select-page aria-label="Select displayed lines"></th>${header('Purchase order / supplier','po')}${header('Item','sku')}${header('Required / promised','requestedDate')}<th>What needs attention</th>${header('Owner / next action','owner')}${header('Follow-up / last contact','followUpDate')}<th>Review</th></tr></thead><tbody>${list.map(o => `<tr data-order="${e(o.id)}" class="row-link${activeOrder===o.id?' selected-row':''}"><td><input type="checkbox" data-select-order="${e(o.id)}" aria-label="Select ${e(o.po)} line ${e(o.line)}" ${selectedOrders.has(o.id)?'checked':''}></td><td><div class="primary-text mono">${e(o.po)} · ${e(o.line)}</div><div class="secondary-text">${e(o.supplier)}</div></td><td><div class="primary-text mono">${e(o.sku)}</div><div class="secondary-text">${num(o.quantity)} ${e(o.unit)}</div></td><td>${fmtDate(o.requestedDate)}<div class="secondary-text ${o.analysis.daysLate>0?'late':''}">${o.confirmation?fmtDate(o.confirmation.deliveryDate):'Unconfirmed'}</div></td><td><span class="badge ${o.status}">${statusLabel(o.status)}</span><div class="secondary-text">${o.analysis.issues.map(i=>e(i.detail)).join(' ')|| (o.confirmation?'Within tolerances':'Supplier response needed')}</div></td><td>${e(o.owner||'Unassigned')}<div class="secondary-text">${e(o.nextAction||'Set next action')}</div></td><td><span class="${o.followUpDate&&o.followUpDate<todayISO()&&o.status!=='resolved'?'late':''}">${o.followUpDate?fmtDate(o.followUpDate):'Not scheduled'}</span><div class="secondary-text">Last: ${o.lastContact?fmtDate(o.lastContact):'No contact recorded'}</div></td><td><button class="btn btn-small" data-order="${e(o.id)}" aria-label="Review ${e(o.po)} line ${e(o.line)}">Review</button></td></tr>`).join('')}</tbody></table></div>`;
 }
+
 function mixCard() {
   const types = [{key:'delay',label:'Delivery delays',color:'#c5a168'}, {key:'quantity',label:'Quantity changes',color:'#db9f85'}, {key:'price',label:'Price increases',color:'#ab9ac3'}, {key:'review',label:'Needs review',color:'#87acbf'}];
   const issues = app.orders.filter(o=>o.status !== 'resolved').flatMap(o=>o.analysis.issues);
@@ -670,43 +814,63 @@ function filteredOrders() {
 }
 function orderPage() {
   const isException = page === 'exceptions'; const rows = filteredOrders(); const max = Math.max(1,Math.ceil(rows.length/PAGE_SIZE)); pageIndex = Math.min(pageIndex,max-1);
-  return heading(isException ? 'Exceptions, in focus.' : 'Every order. Every commitment.', isException ? 'Review the changes that need a decision, with the evidence beside them.' : 'Your purchase orders and the latest supplier commitments, side by side.') + (app.orders.length ? `<section class="card"><div class="card-head"><h2>${isException?'Exception queue':'Purchase-order lines'}</h2><a class="btn btn-small" href="/api/export" download>${icon('download')}Export CSV</a></div><div class="tabs">${[[ 'all',isException?'Open exceptions':'All orders'],['critical','Critical'],['in_review','In review'],...(!isException?[['awaiting','Awaiting']]:[]),['resolved','Resolved']].map(([id,label])=>`<button class="tab${filter===id?' active':''}" data-filter="${id}">${label}</button>`).join('')}</div><div class="filters"><label class="search-box">${icon('search')}<input id="order-search" aria-label="Search purchase orders" placeholder="Search PO, supplier, or item…" value="${e(query)}"></label><select id="supplier-filter" aria-label="Filter by supplier"><option value="">All suppliers</option>${suppliers().map(s=>`<option ${supplier===s?'selected':''}>${e(s)}</option>`).join('')}</select><span class="muted-note">${rows.length} matching lines</span></div><div id="order-results">${rows.length?table(rows.slice(pageIndex*PAGE_SIZE,(pageIndex+1)*PAGE_SIZE),true):'<div class="empty-state"><h2>No matching order lines.</h2><p>Try a different filter or search term.</p></div>'}</div><div class="card-foot"><span>${rows.length ? `${pageIndex*PAGE_SIZE+1}–${Math.min((pageIndex+1)*PAGE_SIZE,rows.length)} of ${rows.length} lines` : 'No results'}</span><div class="pagination"><button class="btn btn-small" data-action="previous" ${pageIndex===0?'disabled':''}>Previous</button><span class="page-number">${pageIndex+1} / ${max}</span><button class="btn btn-small" data-action="next" ${pageIndex>=max-1?'disabled':''}>Next</button></div></div></section>` : welcome());
+  return heading(isException ? 'Exceptions, in focus.' : 'Every order. Every commitment.', isException ? 'Review the changes that need a decision, with the evidence beside them.' : 'Your purchase orders and the latest supplier commitments, side by side.') + (app.orders.length ? `<section class="card"><div class="card-head"><h2>${isException?'Exception queue':'Purchase-order lines'}</h2><a class="btn btn-small" href="/api/export" download>${icon('download')}Export CSV</a></div><div class="tabs">${[[ 'all',isException?'Open exceptions':'All orders'],['critical','Critical'],['in_review','In review'],...(!isException?[['awaiting','Awaiting']]:[]),['resolved','Resolved']].map(([id,label])=>`<button class="tab${filter===id?' active':''}" data-filter="${id}">${label}</button>`).join('')}</div><div class="filters"><label class="search-box">${icon('search')}<input id="order-search" aria-label="Search purchase orders" placeholder="Search PO, supplier, or item…" value="${e(query)}"></label><select id="supplier-filter" aria-label="Filter by supplier"><option value="">All suppliers</option>${suppliers().map(s=>`<option ${supplier===s?'selected':''}>${e(s)}</option>`).join('')}</select><span class="muted-note">${rows.length} matching lines</span></div>${viewTools()}<div id="order-results">${rows.length?table(rows.slice(pageIndex*PAGE_SIZE,(pageIndex+1)*PAGE_SIZE),true):'<div class="empty-state"><h2>No matching order lines.</h2><p>Try a different filter or search term.</p></div>'}</div><div class="card-foot"><span>${rows.length ? `${pageIndex*PAGE_SIZE+1}–${Math.min((pageIndex+1)*PAGE_SIZE,rows.length)} of ${rows.length} lines` : 'No results'}</span><div class="pagination"><button class="btn btn-small" data-action="previous" ${pageIndex===0?'disabled':''}>Previous</button><span class="page-number">${pageIndex+1} / ${max}</span><button class="btn btn-small" data-action="next" ${pageIndex>=max-1?'disabled':''}>Next</button></div></div></section>` : welcome());
 }
 function bindSearch() {
-  const search = $('#order-search'); if (search) search.addEventListener('input',event=>{query=event.target.value;pageIndex=0;const pos=search.selectionStart;$('#main').innerHTML=orderPage();bindSearch();const next=$('#order-search');next.focus();next.setSelectionRange(pos,pos);});
+  const search = $('#order-search'); if (search) search.addEventListener('input',event=>{query=event.target.value;pageIndex=0;const pos=search.selectionStart;render();const next=$('#order-search');next.focus();next.setSelectionRange(pos,pos);});
   $('#supplier-filter')?.addEventListener('change',event=>{supplier=event.target.value;pageIndex=0;render();});
 }
 function documentPage() {
   return heading('The evidence behind every change.', 'Keep supplier confirmations connected to the commitments you review.', `<div class="heading-actions"><button class="btn btn-primary" data-action="upload">${icon('upload')}Upload document</button></div>`, 'Source documents') + `<div class="info-strip${app.capabilities.extraction?'':' warning'}">${icon(app.capabilities.extraction?'spark':'file')}<span>${app.capabilities.extraction?'AI extraction is connected. Extracted values remain suggestions until you review and save them.':'AI extraction is not connected. Store PDFs, images, and email files here, then review and enter confirmation details manually.'}</span></div>` + (app.documents.length ? `<div class="document-grid">${app.documents.map(d=>`<article class="card document-card"><div class="document-top"><span class="document-type">${e(d.filename.split('.').at(-1).toUpperCase())}</span><button class="icon-button" data-delete-document="${e(d.id)}" aria-label="Delete ${e(d.filename)}">${icon('close')}</button></div><h3>${e(d.filename)}</h3><p>${(d.size/1024).toFixed(0)} KB · ${e(fullDate(d.created_at || new Date().toISOString()))}</p><div class="document-actions"><a class="btn btn-small" href="/api/documents/${e(d.id)}" target="_blank" rel="noopener">View source</a><button class="btn btn-small" data-use-document="${e(d.id)}">Review confirmation</button></div></article>`).join('')}</div>` : `<div class="card empty-state"><div class="empty-icon">${icon('file')}</div><h2>Keep the source close.</h2><p>Upload supplier confirmations as PDF, JPG, PNG, TXT, or EML files. Each document stays private to this workspace.</p><button class="btn btn-primary" data-action="upload">${icon('upload')}Upload your first document</button></div>`);
 }
 function supplierPage() {
-  return heading('A closer look at your suppliers.', 'Current confirmation coverage and discrepancies across your imported orders.', '', 'Supplier visibility') + (suppliers().length ? `<div class="supplier-cards">${suppliers().map(s=>{const list=app.orders.filter(o=>o.supplier===s), confirmed=list.filter(o=>o.confirmation), open=list.filter(o=>o.status!=='resolved'&&o.analysis.issues.length), delayed=list.filter(o=>o.analysis.issues.some(i=>i.type==='delay'));return `<article class="card supplier-card"><div class="supplier-card-head">${avatar(s)}<div><h3>${e(s)}</h3><p>${new Set(list.map(o=>o.po)).size} purchase orders in this workspace</p></div></div><div class="supplier-stats"><div><strong>${confirmed.length}/${list.length}</strong><span>Lines confirmed</span></div><div><strong>${open.length}</strong><span>Open exceptions</span></div><div><strong>${delayed.length}</strong><span>Delayed commitments</span></div></div><p class="muted-note">Based on current supplier commitments. Actual delivery performance is not tracked in this version.</p><button class="btn btn-small" data-supplier="${e(s)}">Review supplier orders</button></article>`;}).join('')}</div>` : welcome());
+  return heading('A closer look at your suppliers.', 'Current confirmation coverage and discrepancies across your imported orders.', '', 'Supplier visibility') + (suppliers().length ? `<div class="supplier-cards">${suppliers().map(s=>{const list=app.orders.filter(o=>o.supplier===s), confirmed=list.filter(o=>o.confirmation), open=list.filter(o=>o.status!=='resolved'&&o.analysis.issues.length), delayed=list.filter(o=>o.analysis.issues.some(i=>i.type==='delay'));return `<article class="card supplier-card"><div class="supplier-card-head">${avatar(s)}<div><h3>${e(s)}</h3><p>${new Set(list.map(o=>o.po)).size} purchase orders in this workspace</p></div></div><div class="supplier-stats"><div><strong>${confirmed.length}/${list.length}</strong><span>Lines confirmed</span></div><div><strong>${open.length}</strong><span>Open exceptions</span></div><div><strong>${delayed.length}</strong><span>Delayed commitments</span></div></div>${supplierPerformance(list)}<p class="muted-note">${e(app.state.contacts?.find(c=>c.supplier===s)?.email||'No supplier contact saved')}</p>${canWrite()?`<button class="btn btn-small" data-contact="${e(s)}">Edit contact</button>`:''}<button class="btn btn-small" data-supplier="${e(s)}">Review supplier orders</button></article>`;}).join('')}</div>` : welcome());
 }
 function auditPage() {
-  return heading('A clear record of every decision.', 'Imports, reviewed confirmations, workflow changes, and tolerance updates.', '', 'Workspace activity') + `<section class="card"><div class="card-head"><h2>Audit history</h2><span class="muted-note">Latest ${app.state.audit.length} events · retains up to 1,000</span></div>${app.state.audit.length ? `<div class="table-wrap"><table class="audit-table"><thead><tr><th>When</th><th>Activity</th><th>Reference</th><th>Actor</th></tr></thead><tbody>${app.state.audit.map(a=>`<tr><td>${e(fullDate(a.at))}</td><td>${e(a.message)}</td><td>${e(a.subject)}</td><td>${e(a.actor)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty-state"><h2>Your decisions will appear here.</h2><p>Start by importing purchase orders or loading the sample workspace.</p></div>'}</section>`;
+  return heading('A clear record of every decision.', 'Imports, reviewed confirmations, workflow changes, and tolerance updates.', '', 'Workspace activity') + `<section class="card"><div class="card-head"><h2>Audit history</h2><span class="muted-note">${app.state.audit.length} retained events</span></div>${app.state.audit.length ? `<div class="table-wrap"><table class="audit-table"><thead><tr><th>When</th><th>Activity</th><th>Reference</th><th>Actor</th></tr></thead><tbody>${app.state.audit.map(a=>`<tr><td>${e(fullDate(a.at))}</td><td>${e(a.message)}</td><td>${e(a.subject)}</td><td>${e(a.actor)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty-state"><h2>Your decisions will appear here.</h2><p>Start by importing purchase orders or loading the sample workspace.</p></div>'}</section>`;
 }
-function closeOverlay() { $('#overlay-root').replaceChildren(); activeOrder=''; if(priorFocus?.isConnected) priorFocus.focus(); }
+function closeOverlay() { document.body.classList.remove('review-open'); $('#overlay-root').replaceChildren(); activeOrder=''; if(priorFocus?.isConnected) priorFocus.focus(); }
 function modal(title, subtitle, content, footer, wide = false) {
+  document.body.classList.remove('review-open');
   priorFocus=document.activeElement;
   $('#overlay-root').innerHTML=`<div class="modal-backdrop"><section class="modal${wide?' wide':''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-header"><div><h2 id="modal-title">${title}</h2><p>${subtitle}</p></div><button class="icon-button" data-action="close" aria-label="Close dialog">${icon('close')}</button></div><div class="modal-body"><div id="form-error"></div>${content}</div><div class="modal-footer">${footer}</div></section></div>`;
+  applyPermissions();
   requestAnimationFrame(()=>$('.modal input:not([type=file]),.modal select,.modal button')?.focus());
 }
+let importMapping = null;
 function openImport() {
-  importCSV='';chosenFile=null;
-  modal('Import purchase orders','Start with a CSV export of your open purchase-order lines.',`<label class="dropzone" id="import-drop">${icon('upload')}<strong>Choose a CSV file or drop it here</strong><small>Up to 2,000 lines · 1 MB maximum</small><input id="csv-file" type="file" accept=".csv,text/csv"></label><div id="import-preview"></div><div class="info-strip">${icon('file')}<span>Required columns: <strong>po_number, line, supplier, sku, quantity, unit_price, delivery_date</strong>. Optional: description, currency, unit, owner. Dates use YYYY-MM-DD.</span></div><button class="text-button" data-action="template">Download CSV template</button><p class="muted-note">Existing PO lines are protected. Duplicate PO-number/line combinations are rejected rather than overwritten.</p>`,`<button class="btn" data-action="close">Cancel</button><button class="btn btn-primary" data-action="import-save" data-submit disabled>Import order lines</button>`);
+  importCSV=''; importMapping=null; chosenFile=null;
+  modal('Refresh purchase orders','Review new and changed lines before applying an order export.',`<label class="dropzone" id="import-drop">${icon('upload')}<strong>Choose a CSV file or drop it here</strong><small>Up to 2,000 lines · 1 MB maximum</small><input id="csv-file" type="file" accept=".csv,text/csv"></label><div class="form-grid"><div class="field"><label for="import-mode">Import mode</label><select id="import-mode"><option value="refresh">Refresh existing lines and add new lines</option><option value="new">Add new lines only</option></select></div><div class="field"><label for="import-template">Column template</label><select id="import-template"><option value="">Match standard column names</option>${(app.state.importTemplates||[]).map((t,i)=>`<option value="${i}">${e(t.name)}</option>`).join('')}</select></div></div><div id="column-mapping"></div><div id="import-preview"></div><p class="muted-note">Confirmations, owners, receipts, notes and decisions are retained. Changed lines reopen for review. Missing lines are never deleted. Supplier, item, unit and currency changes require separate review.</p><button class="text-button" data-action="template">Download CSV template</button>`,`<button class="btn" data-action="close">Cancel</button><button class="btn btn-primary" data-action="import-save" data-submit disabled>Apply reviewed import</button>`,true);
   bindDrop($('#import-drop'),handleCSV);
   $('#csv-file').addEventListener('change',event=>handleCSV(event.target.files[0]));
+  $('#import-template').addEventListener('change',()=>{if(importCSV) mapImport();});
+  $('#import-mode').addEventListener('change',previewMappedImport);
 }
 async function handleCSV(file) {
   if(!file) return;
-  try {
-    if(file.size>1e6) throw new Error('Choose a CSV file smaller than 1 MB.');
-    importCSV=await file.text();const rows=parseCSV(importCSV), normalized=rows.map(normalizeOrder);
-    const ids=new Set();for(const o of normalized){if(ids.has(o.id)||app.orders.some(x=>x.id===o.id))throw new Error(`Duplicate PO line: ${o.po}, line ${o.line}.`);ids.add(o.id);}
-    $('#form-error').replaceChildren();$('#import-preview').innerHTML=`<div class="file-chosen">${icon('check')}<span>${e(file.name)} · ${rows.length} order lines ready</span></div><div class="preview-table"><table><thead><tr><th>PO / line</th><th>Supplier</th><th>SKU</th><th>Quantity</th></tr></thead><tbody>${normalized.slice(0,5).map(o=>`<tr><td>${e(o.po)} / ${e(o.line)}</td><td>${e(o.supplier)}</td><td>${e(o.sku)}</td><td>${num(o.quantity)}</td></tr>`).join('')}</tbody></table></div><p class="muted-note">Previewing the first ${Math.min(5,rows.length)} lines.</p>`;
-    $('[data-action="import-save"]').disabled=false;
-  } catch(error){importCSV='';$('[data-action="import-save"]').disabled=true;formError(error.message);}
+  try { if(file.size>1e6) throw new Error('Choose a CSV file smaller than 1 MB.'); importCSV=await file.text(); mapImport(); }
+  catch(error){ importCSV=''; $('[data-action="import-save"]').disabled=true; formError(error.message); }
 }
+function mapImport() {
+  try {
+    const rows=parseCSV(importCSV,null,false), headers=Object.keys(rows[0]);
+    const saved=app.state.importTemplates?.[Number($('#import-template').value)];
+    importMapping=Object.fromEntries(IMPORT_COLUMNS.map(k=>[k,$('#import-template').value!==''&&saved?saved.mapping[k]||'':headers.includes(k)?k:'']));
+    $('#column-mapping').innerHTML=`<details open><summary>Map columns</summary><div class="mapping-grid">${IMPORT_COLUMNS.map((k,i)=>`<div class="field"><label for="map-${k}">${e(k)}${i<7?' *':''}</label><select id="map-${k}" data-map="${k}"><option value="">${i<7?'Choose column':'Not supplied'}</option>${headers.map(h=>`<option value="${e(h)}"${h===importMapping[k]?' selected':''}>${e(h)}</option>`).join('')}</select></div>`).join('')}</div><div class="inline-tools"><input id="template-name" maxlength="80" placeholder="Template name" aria-label="Import template name"><button class="btn btn-small" data-action="save-import-template">Save mapping</button></div></details>`;
+    document.querySelectorAll('[data-map]').forEach(el=>el.addEventListener('change',()=>{importMapping[el.dataset.map]=el.value;previewMappedImport();}));
+    previewMappedImport();
+  } catch(error){$('[data-action="import-save"]').disabled=true;formError(error.message);}
+}
+function previewMappedImport() {
+  try {
+    const preview=previewImport(app.state,importCSV,importMapping);
+    $('#form-error').replaceChildren();
+    $('#import-preview').innerHTML=`<div class="import-counts"><strong>${preview.counts.new} new</strong><strong>${preview.counts.changed} changed</strong><span>${preview.counts.unchanged} unchanged</span></div><div class="preview-table import-review"><table><thead><tr><th>PO / line</th><th>Result</th><th>Changes</th></tr></thead><tbody>${preview.lines.map(l=>`<tr><td>${e(l.order.po)} / ${e(l.order.line)}</td><td>${e(l.kind)}</td><td>${l.changed.map(k=>`${e(k)}: ${e(l.previous[k])} → <strong>${e(l.order[k])}</strong>`).join('<br>')||'—'}</td></tr>`).join('')}</tbody></table></div>`;
+    if($('#import-mode').value==='new' && preview.lines.some(l=>l.kind!=='new')) throw new Error('Existing lines found. Choose refresh mode to update this export.');
+    $('[data-action="import-save"]').disabled=false;
+  } catch(error){$('[data-action="import-save"]').disabled=true;formError(error.message);}
+}
+
 function download(name,content,type='text/csv;charset=utf-8') {const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function template() { const date=new Date(Date.now()+14*86400000).toISOString().slice(0,10);download('supplysignal_import_template.csv',`po_number,line,supplier,sku,description,quantity,unit_price,currency,unit,delivery_date,owner\r\nPO-20001,10,Example Supplier,PART-001,Example component,100,8.50,USD,EA,${date},Cal\r\n`); }
 function bindDrop(el, handler) { if(!el)return;el.addEventListener('dragover',event=>{event.preventDefault();el.classList.add('dragging');});el.addEventListener('dragleave',()=>el.classList.remove('dragging'));el.addEventListener('drop',event=>{event.preventDefault();el.classList.remove('dragging');handler(event.dataTransfer.files[0]);}); }
@@ -736,11 +900,34 @@ function scheduleRow(s={quantity:'',deliveryDate:''}){return `<div class="schedu
 async function saveConfirmation(){const form=$('#confirmation-form');if(!form.reportValidity())return;const id=$('#confirmation-order').value;const o=app.orders.find(o=>o.id===id);const old=o.confirmation;const schedule=[...document.querySelectorAll('.schedule-row')].map(r=>({quantity:$('.schedule-qty',r).value,deliveryDate:$('.schedule-date',r).value}));const sourceId=selectedDocument?.id||'';const confirmation={quantity:$('#confirmed-quantity').value,price:$('#confirmed-price').value,currency:$('#confirmed-currency').value,unit:$('#confirmed-unit').value,deliveryDate:$('#confirmed-date').value,shipDate:$('#ship-date').value,schedule,sourceId,sourceName:selectedDocument?.filename||(old?.sourceName||'Manual confirmation'),sourceText:$('#source-text').value};if(await command('confirmation',{id,confirmation})){closeOverlay();render();openOrder(id);toast('Confirmation saved. Discrepancies have been recalculated.');}}
 async function extractSuggestions(){if(!selectedDocument||busy)return;busy=true;setBusy(true);$('#extraction-results').innerHTML='<div class="loading"><span class="spinner"></span>Reading the source document…</div>';try{extracted=await api('/api/extract',{method:'POST',body:{id:selectedDocument.id}});$('#extraction-results').innerHTML=`<div class="info-strip warning">${icon('spark')}<span>AI suggestions require review. Check part numbers, units, prices, and dates against the source.${extracted.warnings.length?'<br>'+extracted.warnings.map(e).join('<br>'):''}</span></div>${extracted.lines.length?`<div class="field"><label for="candidate-line">Suggested document line</label><select id="candidate-line">${extracted.lines.map((l,i)=>`<option value="${i}">${e(l.po_number||'PO unspecified')} · ${e(l.sku||'Part unspecified')} · quantity ${e(l.quantity??'unknown')}</option>`).join('')}</select></div><button type="button" class="btn btn-small" data-action="apply-suggestion">Populate for review</button>`:'<p class="muted-note">No line items could be identified. Enter the confirmation manually.</p>'}`;}catch(error){$('#extraction-results').replaceChildren();formError(error.message);}finally{busy=false;setBusy(false);}}
 function applySuggestion(){const l=extracted?.lines[Number($('#candidate-line')?.value)];if(!l)return;const matches=app.orders.filter(o=>o.po===l.po_number&&o.sku===l.sku&&(!l.line||o.line===String(l.line)));if(matches.length===1){$('#confirmation-order').value=matches[0].id;$('#confirmation-fields').innerHTML=confirmationFields(matches[0]);}else toast('Select the matching purchase-order line before saving.');const map={'confirmed-quantity':'quantity','confirmed-price':'unit_price','confirmed-currency':'currency','confirmed-unit':'unit','confirmed-date':'delivery_date','ship-date':'ship_date'};for(const[id,key]of Object.entries(map))$('#'+id).value=l[key]??'';$('#schedule-rows').replaceChildren();if(Array.isArray(l.schedule))l.schedule.slice(0,20).forEach(s=>$('#schedule-rows').insertAdjacentHTML('beforeend',scheduleRow({quantity:s.quantity,deliveryDate:s.delivery_date})));$('#source-text').value=String(l.evidence||'').slice(0,3000);toast('Suggested values populated. Review each field before saving.');}
-function openOrder(id){const o=app.orders.find(o=>o.id===id);if(!o)return;activeOrder=id;priorFocus=document.activeElement;const c=o.confirmation;$('#overlay-root').innerHTML=`<div class="drawer-backdrop"><section class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title"><div class="drawer-header"><div><div class="eyebrow">Purchase-order review</div><h2 id="drawer-title">${e(o.po)} <span class="secondary-text">· line ${e(o.line)}</span></h2><p>${e(o.supplier)} · ${e(o.sku)}</p></div><button class="icon-button" data-action="close" aria-label="Close order review">${icon('close')}</button></div><div class="drawer-body"><div class="drawer-section"><div class="section-label">${e(o.description||'Order-line summary')}</div>${o.analysis.issues.length?o.analysis.issues.map(i=>`<div class="issue-item">${icon('alert')}<div><strong>${e(i.label)}</strong><p>${e(i.detail)}</p></div></div>`).join(''):`<div class="info-strip">${icon(c?'check':'clock')}<span>${c?'This confirmation matches your purchase order within the current tolerances.':'This order line is awaiting a reviewed supplier confirmation.'}</span></div>`}</div><div class="drawer-section"><div class="section-label">Original vs. confirmed</div><div class="comparison"><table><thead><tr><th>Field</th><th>Purchase order</th><th>Supplier confirmed</th></tr></thead><tbody>${[['Quantity',num(o.quantity),c?num(c.quantity):'—',c&&o.quantity!==c.quantity],['Unit',o.unit,c?.unit||'—',c&&o.unit!==c.unit],['Unit price',money(o.price,o.currency),c?money(c.price,c.currency):'—',c&&(o.price!==c.price||o.currency!==c.currency)],['Delivery date',fmtDate(o.requestedDate),c?fmtDate(c.deliveryDate):'—',c&&o.requestedDate!==c.deliveryDate]].map(([label,a,b,changed])=>`<tr><td>${label}</td><td>${e(a)}</td><td class="${changed?'changed':''}">${e(b)}</td></tr>`).join('')}</tbody></table></div>${c?.schedule.length?`<p class="muted-note">Split deliveries: ${c.schedule.map(s=>`${num(s.quantity)} ${e(c.unit)} on ${fmtDate(s.deliveryDate)}`).join(' · ')}</p>`:''}<div class="source-actions"><button class="btn btn-small" data-edit-confirmation="${e(id)}">${icon('file')}${c?'Edit confirmation':'Add confirmation'}</button>${o.analysis.issues.length?`<button class="btn btn-small" data-action="draft">${icon('mail')}Draft follow-up</button>`:''}</div></div>${c?`<div class="drawer-section"><div class="section-label">Source evidence</div><div class="source-card"><strong>${e(c.sourceName)}</strong><p>${o.confirmation.sourceName.includes('confirmation_')&&app.state.demo?'Synthetic example · no actual supplier document was uploaded.':'Reviewed '+e(fullDate(c.verifiedAt))}</p>${c.sourceText?`<div class="source-text">${e(c.sourceText)}</div>`:''}${c.sourceId?`<div class="source-actions"><a class="btn btn-small" href="/api/documents/${e(c.sourceId)}" target="_blank" rel="noopener">Open original document</a></div>`:''}</div></div>`:''}<div class="drawer-section"><div class="section-label">Resolution workflow</div><div id="form-error"></div><form id="workflow-form"><div class="form-grid"><div class="field"><label for="workflow-status">Status</label><select id="workflow-status">${['open','in_review','resolved'].map(s=>`<option value="${s}"${o.status===s?' selected':''}>${statusLabel(s)}</option>`).join('')}</select></div>${field('Assigned to','workflow-owner',o.owner,'text','maxlength="100"')}</div><div class="field"><label for="workflow-notes">Internal notes</label><textarea id="workflow-notes" maxlength="3000" placeholder="Add the decision, next step, or supplier response…">${e(o.notes)}</textarea></div><button class="btn btn-primary" data-action="workflow-save" data-submit type="button">${icon('check')}Save workflow</button></form></div></div></section></div>`;requestAnimationFrame(()=>$('.drawer button')?.focus());}
-function draftFollowup(){const o=app.orders.find(o=>o.id===activeOrder);if(!o)return;const subject=`Confirmation review: ${o.po} / ${o.sku}`;const draft=`Hello ${o.supplier} team,\n\nWe reviewed your confirmation for ${o.po}, line ${o.line} (${o.sku}), and identified the following changes:\n\n${o.analysis.issues.map(i=>`• ${i.label}: ${i.detail}`).join('\n')}\n\nOur original order calls for ${num(o.quantity)} ${o.unit} at ${money(o.price,o.currency)} per ${o.unit}, with delivery on ${o.requestedDate}.\n\nPlease confirm whether you can meet the original commitment, or share the best available quantities, delivery schedule, and pricing for our review.\n\nThank you,\n${o.owner||'Purchasing team'}`;modal('Supplier follow-up draft','Review the wording before sharing it with your supplier. This app does not send email.',`<div class="field"><label for="draft-subject">Subject</label><input id="draft-subject" value="${e(subject)}"></div><div class="field"><label for="draft-body">Message</label><textarea id="draft-body" rows="14">${e(draft)}</textarea></div>`,`<button class="btn" data-back-order="${e(o.id)}">Back to order</button><button class="btn btn-primary" data-action="copy-draft">Copy draft</button>`);}
-function openSettings(){modal('Workspace settings','Set the tolerances used to flag supplier changes.',`<form id="settings-form"><div class="form-grid">${field('Price increase tolerance (%)','setting-price',app.state.settings.priceTolerance,'number','min="0" max="100" step="0.1" required')}${field('Delivery delay tolerance (days)','setting-days',app.state.settings.dayTolerance,'number','min="0" max="365" step="1" required')}${field('Quantity difference tolerance (units)','setting-quantity',app.state.settings.quantityTolerance,'number','min="0" step="any" required')}</div><p class="muted-note">Flags appear when a difference exceeds the tolerance. Unit and currency mismatches always require review. Price decreases are not flagged.</p><div class="divider">WORKSPACE DATA</div><p class="muted-note">Clearing orders removes imported lines, confirmations, and workflow notes. Uploaded documents and the audit history remain.</p><button type="button" class="btn btn-danger btn-small" data-action="clear-confirm">Clear order data</button></form>`,`<button class="btn" data-action="close">Cancel</button><button class="btn btn-primary" data-action="settings-save" data-submit>Save settings</button>`);}
+function openOrder(id) {
+  const o=app.orders.find(o=>o.id===id);if(!o)return;
+  activeOrder=id;priorFocus=document.activeElement;document.body.classList.add('review-open');
+  const c=o.confirmation, accepted=o.acceptedCommitment, original=o.originalPO||o, receipts=receiptSummary(o);
+  const comparisons=[['Quantity',num(original.quantity),num(o.quantity),c?num(c.quantity):'—',accepted?num(accepted.quantity):'—'],['Unit price',money(original.price,original.currency),money(o.price,o.currency),c?money(c.price,c.currency):'—',accepted?money(accepted.price,accepted.currency):'—'],['Delivery',fmtDate(original.requestedDate),fmtDate(o.requestedDate),fmtDate(c?.deliveryDate),fmtDate(accepted?.deliveryDate)]];
+  $('#overlay-root').innerHTML=`<div class="drawer-backdrop"><section class="drawer" role="dialog" aria-modal="false" aria-labelledby="drawer-title"><div class="drawer-header"><div><div class="eyebrow">Purchase-order review</div><h2 id="drawer-title">${e(o.po)} · ${e(o.line)}</h2><p>${e(o.supplier)} · ${e(o.sku)}</p></div><button class="icon-button" data-action="close" aria-label="Close order review">${icon('close')}</button></div><div class="drawer-body"><div id="form-error"></div><div class="drawer-section">${o.analysis.issues.map(i=>`<div class="issue-item">${icon('alert')}<div><strong>${e(i.label)}</strong><p>${e(i.detail)}</p></div></div>`).join('')||`<p>${c?'Supplier proposal is within current tolerances.':'Awaiting supplier confirmation.'}</p>`}<span class="badge ${o.status}">${statusLabel(o.status)}</span></div><div class="drawer-section"><div class="section-label">Commitments and decision</div><div class="table-wrap"><table><thead><tr><th>Field</th><th>Original PO</th><th>Current PO</th><th>Supplier proposal</th><th>Accepted</th></tr></thead><tbody>${comparisons.map(row=>`<tr>${row.map(v=>`<td>${e(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="muted-note">Order unit: ${e(o.unit)} · Proposal unit: ${e(c?.unit||'—')}${accepted?' · Accepted '+e(fullDate(accepted.acceptedAt)):''}</p>${c?.schedule?.length?`<p>Split schedule: ${c.schedule.map(d=>`${num(d.quantity)} ${e(c.unit)} on ${fmtDate(d.deliveryDate)}`).join(' · ')}</p>`:''}<div class="source-actions">${canWrite()?`<button class="btn btn-small" data-edit-confirmation="${e(id)}">${c?'Review proposal':'Add confirmation'}</button><button class="btn btn-small" data-action="draft">Draft follow-up</button>`:''}</div></div>${c?`<div class="drawer-section"><div class="section-label">Source evidence</div><strong>${e(c.sourceName)}</strong><p class="source-text">${e(c.sourceText||'No excerpt recorded.')}</p>${c.sourceId?`<a href="/api/documents/${e(c.sourceId)}" target="_blank" rel="noopener">Open source document</a>`:''}</div>`:''}
+  <div class="drawer-section"><div class="section-label">Next action</div><form id="workflow-form"><div class="form-grid"><div class="field"><label for="workflow-status">Status</label><select id="workflow-status">${['open','in_review','waiting_supplier','escalated','resolved'].map(v=>`<option value="${v}"${o.status===v?' selected':''}>${statusLabel(v)}</option>`).join('')}</select></div>${field('Owner (name or email)','workflow-owner',o.owner,'text','maxlength="100"')}${field('Next action','workflow-next',o.nextAction||'','text','maxlength="300"')}${field('Follow-up date','workflow-date',o.followUpDate||'','date')}</div><div class="field"><label for="workflow-notes">Notes / closure reason</label><textarea id="workflow-notes" maxlength="3000">${e(o.notes)}</textarea></div>${canWrite()?'<button class="btn btn-primary" data-action="workflow-save" type="button" data-submit>Save next action</button>':''}</form></div>
+  ${canWrite()?`<div class="drawer-section"><div class="section-label">Record a decision</div><form id="decision-form" data-id="${e(id)}"><div class="field"><label for="decision-action">Decision</label><select name="action" id="decision-action">${isManager()?'<option value="accept">Accept supplier change</option>':''}<option value="correction">Request correction</option><option value="escalate">Escalate</option>${isManager()?'<option value="close">Close with reason</option>':''}</select></div><div class="field"><label for="decision-reason">Reason</label><textarea id="decision-reason" name="reason" maxlength="3000" required></textarea></div><button class="btn" data-submit>Record decision</button></form></div>`:''}
+  <div class="drawer-section"><div class="section-label">Receiving</div><p><strong>${num(receipts.received)}</strong> received · <strong>${num(receipts.outstanding)}</strong> outstanding ${e(o.unit)}</p>${canWrite()?`<button class="btn btn-small" data-receipt="${e(id)}">Record delivery</button>`:''}${(o.receipts||[]).map(r=>`<div class="history-item">${num(r.quantity)} ${e(o.unit)} · ${fmtDate(r.receivedDate)} · ${e(r.reference||'No reference')} ${r.voidedAt?'<strong>Voided</strong>':canWrite()?`<button class="text-button" data-void-receipt="${e(r.id)}" data-line="${e(id)}">Correct</button>`:''}${r.sourceId?` <a href="/api/documents/${e(r.sourceId)}" target="_blank" rel="noopener">Packing slip</a>`:''}</div>`).join('')}</div>
+  <div class="drawer-section"><div class="section-label">Correspondence</div>${canWrite()?`<button class="btn btn-small" data-correspondence="${e(id)}">Record email, reply or call</button>`:''}${(o.correspondence||[]).slice().reverse().map(m=>`<details class="history-item"><summary>${e(m.kind)} · ${fmtDate(m.occurredOn)} · ${e(m.subject||'Supplier contact')}</summary><p class="source-text">${e(m.body)}</p><small>${e(m.actor)} · recorded ${e(fullDate(m.at))}</small></details>`).join('')||'<p class="muted-note">No correspondence recorded.</p>'}</div>
+  <div class="drawer-section"><div class="section-label">Decision history</div>${(o.decisions||[]).slice().reverse().map(d=>`<div class="history-item"><strong>${e(d.action)}</strong> · ${e(fullDate(d.at))}<p>${e(d.reason)}</p><small>${e(d.actor)}</small></div>`).join('')||'<p class="muted-note">No decisions recorded.</p>'}<details><summary>PO revisions (${o.poHistory?.length||0}) / prior proposals (${o.confirmationHistory?.length||0})</summary>${(o.poHistory||[]).slice().reverse().map(h=>`<p>${e(fullDate(h.at))}: ${h.changed.map(e).join(', ')}</p>`).join('')}${(o.confirmationHistory||[]).slice().reverse().map(h=>`<p>${e(fullDate(h.verifiedAt))}: ${num(h.quantity)} ${e(h.unit)} · ${money(h.price,h.currency)} · ${fmtDate(h.deliveryDate)} ${h.sourceId?`<a href="/api/documents/${e(h.sourceId)}" target="_blank" rel="noopener">Source</a>`:''}</p>`).join('')}</details></div></div></section></div>`;
+  applyPermissions(); requestAnimationFrame(()=>$('.drawer button')?.focus());
+}
+function draftFollowup() {
+  const o=app.orders.find(o=>o.id===activeOrder);if(!o)return;
+  const contact=app.state.contacts?.find(c=>c.supplier===o.supplier);
+  const body=`Hello ${contact?.name||o.supplier+' team'},\n\nPlease review ${o.po}, line ${o.line} (${o.sku}).\n\n${o.analysis.issues.map(i=>`${i.label}: ${i.detail}`).join('\n')||'We are waiting for your order acknowledgment.'}\n\nOur order requests ${num(o.quantity)} ${o.unit} at ${money(o.price,o.currency)}, due ${o.requestedDate}. Please confirm the available quantity, delivery schedule and price.\n\nThank you,\n${o.owner||app.user.name||'Purchasing team'}`;
+  openCorrespondence(o.id,'draft',body,`Confirmation review: ${o.po} / ${o.sku}`);
+}
+function openCorrespondence(id, kind='reply', body='', subject='') {
+  const o=app.orders.find(o=>o.id===id), contact=app.state.contacts?.find(c=>c.supplier===o.supplier);
+  modal(kind==='draft'?'Supplier follow-up draft':'Record correspondence',`Linked to ${e(o.po)} · line ${e(o.line)}. Record messages you send or receive outside SupplySignal.`, `<p>${contact?.email?'Supplier contact: '+e(contact.email):'Add a supplier email from Suppliers.'}</p><form id="correspondence-form" data-id="${e(id)}"><div class="form-grid"><div class="field"><label for="message-kind">Type</label><select id="message-kind" name="kind">${['draft','sent','reply','call'].map(k=>`<option value="${k}"${k===kind?' selected':''}>${{draft:'Draft (not sent)',sent:'Email already sent',reply:'Supplier reply received',call:'Call note'}[k]}</option>`).join('')}</select></div>${namedField('Contact date','occurredOn',todayISO(),'date',`max="${todayISO()}" required`)}${namedField('Next follow-up','followUpDate',o.followUpDate||'','date')}</div><div class="field"><label for="draft-subject">Subject</label><input id="draft-subject" name="subject" value="${e(subject)}" maxlength="200"></div><div class="field"><label for="draft-body">Message / call note</label><textarea id="draft-body" name="body" rows="9" maxlength="6000" required>${e(body)}</textarea></div><button class="btn btn-primary" data-submit>Save record</button> <button class="btn" data-action="copy-draft" type="button">Copy text</button></form>`, `<button class="btn" data-back-order="${e(id)}">Back to order</button>`);
+}
+
+function openSettings(){modal('Workspace settings','Set the tolerances used to flag supplier changes.',`<form id="settings-form"><div class="form-grid">${field('Price increase tolerance (%)','setting-price',app.state.settings.priceTolerance,'number','min="0" max="100" step="0.1" required')}${field('Delivery delay tolerance (days)','setting-days',app.state.settings.dayTolerance,'number','min="0" max="365" step="1" required')}${field('Quantity difference tolerance (units)','setting-quantity',app.state.settings.quantityTolerance,'number','min="0" step="any" required')}</div><p class="muted-note">Flags appear when a difference exceeds the tolerance. Unit and currency mismatches always require review. Price decreases are not flagged.</p><div class="divider">WORKSPACE DATA</div><p class="muted-note">For a complete local backup including documents, accounts and team access, use <code>npm run backup</code>. Restore instructions are in the project README.</p><p class="muted-note">Clearing orders removes imported lines, confirmations, and workflow notes. Uploaded documents and the audit history remain.</p><button type="button" class="btn btn-danger btn-small" data-action="clear-confirm">Clear order data</button></form>`,`<button class="btn" data-action="close">Cancel</button><button class="btn btn-primary" data-action="settings-save" data-submit>Save settings</button>`);}
 document.addEventListener('click',async event=>{
   const authLink=event.target.closest('[data-auth-view]');if(authLink){event.preventDefault();if(authBusy)return;resetToken='';history.replaceState(null,'','#'+authLink.dataset.authView);showAuth(authLink.dataset.authView);return;}
+  if (await handleBuyerClick(event)) return;
   const nav=event.target.closest('[data-page]');if(nav){move(nav.dataset.page);return;}
   const order=event.target.closest('[data-order]');if(order){openOrder(order.dataset.order);return;}
   const edit=event.target.closest('[data-edit-confirmation]');if(edit){const o=app.orders.find(x=>x.id===edit.dataset.editConfirmation);openConfirmation(o.id,o.confirmation?.sourceId||'');return;}
@@ -772,19 +959,111 @@ document.addEventListener('click',async event=>{
   if(a==='draft'){draftFollowup();return;}
   if(a==='copy-draft'){try{await navigator.clipboard.writeText(`Subject: ${$('#draft-subject').value}\n\n${$('#draft-body').value}`);toast('Draft copied.');}catch{const textArea=$('#draft-body');textArea.select();toast('Select and copy the draft from the message field.');}return;}
   if(a==='demo'){if(await command('demo')){render();toast('Sample workspace loaded. All records are synthetic.');}return;}
-  if(a==='import-save'){if(await command('import',{csv:importCSV})){closeOverlay();move('orders');toast('Purchase-order lines imported.');}return;}
-  if(a==='workflow-save'){const id=activeOrder;const payload={id,status:$('#workflow-status').value,owner:$('#workflow-owner').value,notes:$('#workflow-notes').value};if(await command('update',payload)){render();openOrder(id);toast('Workflow updated.');}return;}
+  if(a==='import-save'){if(await command('import',{csv:importCSV,mapping:importMapping,mode:$('#import-mode').value})){closeOverlay();move('orders');toast('Purchase-order lines imported.');}return;}
+  if(a==='workflow-save'){const id=activeOrder;const payload={id,status:$('#workflow-status').value,owner:$('#workflow-owner').value,notes:$('#workflow-notes').value,nextAction:$('#workflow-next').value,followUpDate:$('#workflow-date').value};if(await command('update',payload)){render();openOrder(id);toast('Workflow updated.');}return;}
   if(a==='settings-save'){if(!$('#settings-form').reportValidity())return;if(await command('settings',{priceTolerance:$('#setting-price').value,dayTolerance:$('#setting-days').value,quantityTolerance:$('#setting-quantity').value})){closeOverlay();render();toast('Tolerances saved. Discrepancies recalculated.');}return;}
   if(a==='clear-confirm'){modal('Clear all order data?','Imported lines, confirmations, and workflow notes will be removed.',`<div class="info-strip warning">${icon('alert')}<span>This cannot be undone. Source documents and the audit history will remain.</span></div>`,`<button class="btn" data-action="close">Cancel</button><button class="btn btn-danger" data-action="clear-save" data-submit>Clear order data</button>`);return;}
   if(a==='clear-save'){if(await command('clear')){closeOverlay();move('overview');toast('Order data cleared.');}return;}
 });
 document.addEventListener('keydown',event=>{
   if(event.key==='Escape'){closeOverlay();$('#sidebar').classList.remove('open');}
-  const row=event.target.closest('[data-order]');if(row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openOrder(row.dataset.order);}
-  if(event.key==='Tab'){const dialog=$('[role="dialog"]');if(!dialog)return;const elements=[...dialog.querySelectorAll('button:not([disabled]),input:not([type=file]),select,textarea,a[href]')].filter(el=>el.offsetParent!==null);if(!elements.length)return;const first=elements[0],last=elements.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}
+  const row=event.target.closest('[data-order]');if(row&&!event.target.matches('input,button,select')&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openOrder(row.dataset.order);}
+  if(event.key==='Tab'){const dialog=$('[role="dialog"][aria-modal="true"]');if(!dialog)return;const elements=[...dialog.querySelectorAll('button:not([disabled]),input:not([type=file]),select,textarea,a[href]')].filter(el=>el.offsetParent!==null);if(!elements.length)return;const first=elements[0],last=elements.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}
 });
 document.addEventListener('submit',event=>{if(event.target.matches('#confirmation-form,#workflow-form,#settings-form'))event.preventDefault();});
 window.addEventListener('hashchange',()=>{const next=location.hash.slice(1);if(authMode==='local'&&next.startsWith('reset-password=')){boot();return;}if(!app){if(authMode==='local'&&['sign-in','create-account','forgot-password'].includes(next))showAuth(next);return;}if(pages[next]&&next!==page)move(next);});
-page=pages[location.hash.slice(1)]?location.hash.slice(1):'overview';
+page=pages[location.hash.slice(1)]?location.hash.slice(1):'work';
 boot();
+
+
+let tableSort='priority', sortDirection=1, compactTable=false, selectedOrders=new Set(), savedViews=[], workView='all';
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const canWrite=()=>app?.workspace?.role!=='viewer';
+const isManager=()=>!app?.workspace?.role||app.workspace.role==='manager';
+const namedField=(label,name,value='',type='text',extra='')=>`<div class="field"><label for="field-${name}">${label}</label><input id="field-${name}" name="${name}" type="${type}" value="${e(value)}" ${extra}></div>`;
+function preferencesKey(){return 'supplysignal:views:'+ (app.user.id||app.user.email)+':'+(app.workspace?.id||'offline');}
+function loadPreferences(){
+  selectedOrders.clear();
+  try {const p=JSON.parse(localStorage.getItem(preferencesKey())||'{}');compactTable=!!p.compact; savedViews=Array.isArray(p.views)?p.views.filter(v=>v&&typeof v.name==='string').slice(0,20):[];}catch{savedViews=[];}
+}
+function savePreferences(){try{localStorage.setItem(preferencesKey(),JSON.stringify({compact:compactTable,views:savedViews}));}catch{toast('Browser preferences could not be saved.',true);}}
+function applyPermissions(){
+  const writes=['import','confirmation','upload','demo','workflow-save','save-import-template'];
+  if(!canWrite())document.querySelectorAll(writes.map(v=>`[data-action="${v}"]`).join(',')+', [data-edit-confirmation], [data-use-document], [data-delete-document]').forEach(el=>{el.disabled=true;el.title='Viewer access — ask a buyer or manager to make changes.';});
+  if(!isManager())document.querySelectorAll('[data-action="settings-save"],[data-action="clear-confirm"],[data-action="clear-save"],[data-action="demo"]').forEach(el=>{el.disabled=true;});
+}
+function viewTools(){return `<div class="view-tools"><label>Saved view <select id="saved-view"><option value="">Choose a view</option>${savedViews.map((v,i)=>`<option value="${i}">${e(v.name)}</option>`).join('')}</select></label><button class="btn btn-small" data-action="save-view">Save current view</button><button class="btn btn-small" data-action="density">${compactTable?'Comfortable':'Compact'} rows</button><button class="btn btn-small" data-sort="priority">Priority order</button>${canWrite()?`<span class="selection-count">${selectedOrders.size} selected</span><button class="btn btn-small" data-action="bulk-assign">Assign selected</button>`:''}</div>`;}
+function workPage(){
+  const views=[['all','All active work'],['mine','Assigned to me'],['overdue','Follow-up overdue'],['unconfirmed','Unconfirmed · due within 7 days'],['waiting','Waiting on supplier']];
+  let rows=app.orders.filter(o=>workMatches(o,workView,app.user,todayISO()));
+  if(supplier)rows=rows.filter(o=>o.supplier===supplier);
+  if(query)rows=rows.filter(o=>[o.po,o.sku,o.supplier,o.owner,o.nextAction].some(v=>String(v||'').toLowerCase().includes(query.toLowerCase())));
+  rows=sorted(rows);const pagesCount=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));pageIndex=Math.min(pageIndex,pagesCount-1);
+  return heading('My work today','Decide what changed, follow up with suppliers, and keep deliveries moving.')+(app.orders.length?`<div class="work-summary">${views.slice(1).map(([key,label])=>`<button class="card work-stat" data-work-view="${key}"><strong>${app.orders.filter(o=>workMatches(o,key,app.user,todayISO())).length}</strong><span>${label}</span></button>`).join('')}</div><section class="card"><div class="tabs">${views.map(([key,label])=>`<button class="tab${workView===key?' active':''}" data-work-view="${key}">${label}</button>`).join('')}</div><div class="filters"><label class="search-box">${icon('search')}<input id="order-search" aria-label="Search work" placeholder="Search PO, supplier, item or owner…" value="${e(query)}"></label><select id="supplier-filter" aria-label="Filter by supplier"><option value="">All suppliers</option>${suppliers().map(s=>`<option${supplier===s?' selected':''}>${e(s)}</option>`).join('')}</select><span>${rows.length} lines</span></div>${viewTools()}${rows.length?table(rows.slice(pageIndex*PAGE_SIZE,(pageIndex+1)*PAGE_SIZE)):'<div class="empty-state"><h2>No work in this view.</h2><p>Try another view or update your filters.</p></div>'}<div class="card-foot"><span>Follow-up dates use your local calendar date.</span><div><button class="btn btn-small" data-action="previous" ${pageIndex===0?'disabled':''}>Previous</button> ${pageIndex+1} / ${pagesCount} <button class="btn btn-small" data-action="next" ${pageIndex===pagesCount-1?'disabled':''}>Next</button></div></div></section>`:welcome());
+}
+function receivingPage(){
+  const rows=sorted(app.orders),total=rows.filter(o=>receiptSummary(o).outstanding>0).length;
+  const pagesCount=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));pageIndex=Math.min(pageIndex,pagesCount-1);
+  return heading('Receiving','Record actual deliveries and packing slips against each order line.','')+`<section class="card"><div class="card-head"><h2>${total} lines with outstanding quantities</h2></div><div class="table-wrap"><table><thead><tr><th>PO / supplier</th><th>Item / unit</th><th>Expected</th><th>Received</th><th>Outstanding</th><th>Action</th></tr></thead><tbody>${rows.slice(pageIndex*PAGE_SIZE,(pageIndex+1)*PAGE_SIZE).map(o=>{const r=receiptSummary(o);return `<tr><td><button class="text-button" data-order="${e(o.id)}">${e(o.po)} · ${e(o.line)}</button><div class="secondary-text">${e(o.supplier)}</div></td><td>${e(o.sku)} · ${e(o.unit)}</td><td>${num(o.acceptedCommitment?.quantity??o.quantity)}</td><td>${num(r.received)}</td><td>${num(r.outstanding)}</td><td>${canWrite()&&r.outstanding?`<button class="btn btn-small" data-receipt="${e(o.id)}">Record delivery</button>`:r.complete?'Fully received':'View only'}</td></tr>`;}).join('')}</tbody></table></div><div class="card-foot"><span>Based on accepted quantities, or current PO if no change was accepted.</span><div><button class="btn btn-small" data-action="previous" ${pageIndex===0?'disabled':''}>Previous</button> ${pageIndex+1} / ${pagesCount} <button class="btn btn-small" data-action="next" ${pageIndex===pagesCount-1?'disabled':''}>Next</button></div></div></section>`;
+}
+function openReceipt(id){const o=app.orders.find(o=>o.id===id),r=receiptSummary(o);modal('Record delivery',`${e(o.po)} · line ${e(o.line)} · ${num(r.outstanding)} ${e(o.unit)} outstanding.`,`<form id="receipt-form" data-id="${e(id)}"><div class="form-grid">${namedField('Received quantity','quantity','','number',`min="0.000001" max="${r.outstanding}" step="any" required`)}${namedField('Arrival date','receivedDate',todayISO(),'date',`max="${todayISO()}" required`)}${namedField('Packing slip / reference','reference','','text','maxlength="120"')}</div><div class="field"><label for="receipt-source">Uploaded packing slip</label><select id="receipt-source" name="sourceId"><option value="">No attachment</option>${app.documents.map(d=>`<option value="${e(d.id)}">${e(d.filename)}</option>`).join('')}</select></div><div class="field"><label for="receipt-notes">Notes</label><textarea id="receipt-notes" name="notes" maxlength="1000"></textarea></div><button class="btn btn-primary" data-submit>Save delivery</button></form>`,`<button class="btn" data-back-order="${e(id)}">Back to order</button>`);}
+function openContact(supplier){const c=app.state.contacts?.find(c=>c.supplier===supplier)||{};modal('Supplier contact',e(supplier),`<form id="contact-form" data-supplier="${e(supplier)}">${namedField('Contact name','name',c.name||'','text','maxlength="100"')}${namedField('Email','email',c.email||'','email','maxlength="254"')}${namedField('Phone','phone',c.phone||'','tel','maxlength="50"')}<button class="btn btn-primary" data-submit>Save contact</button></form>`,'<button class="btn" data-action="close">Cancel</button>');}
+function supplierPerformance(list){
+  const activeReceipts=list.flatMap(o=>(o.receipts||[]).filter(r=>!r.voidedAt).map(r=>({...r,dueDate:r.dueDate||o.requestedDate})));
+  const receivedLines=list.filter(o=>(o.receipts||[]).some(r=>!r.voidedAt));
+  const complete=receivedLines.filter(o=>receiptSummary(o).complete);
+  const onTime=complete.filter(o=>(o.receipts||[]).filter(r=>!r.voidedAt).every(r=>r.receivedDate<=(r.dueDate||o.requestedDate)));
+  const periods=[30,60,90].map(days=>{const start=new Date(Date.now()-days*86400000).toISOString().slice(0,10);const receipts=activeReceipts.filter(r=>r.receivedDate>=start);return `${days}d: ${receipts.filter(r=>r.receivedDate<=r.dueDate).length}/${receipts.length} receipt events on time`;});
+  return `<div class="supplier-stats"><div><strong>${receivedLines.length}</strong><span>Lines with receipts</span></div><div><strong>${complete.length?Math.round(onTime.length/complete.length*100)+'%':'—'}</strong><span>Completed lines on time (${complete.length})</span></div><div><strong>${list.filter(o=>o.confirmationHistory?.length).length}</strong><span>Lines with revised proposals</span></div></div><p class="muted-note">${periods.join(' · ')}. Compared with the commitment recorded at receipt; partial and outstanding lines are not counted as completed.</p>`;
+}
+function openTeam(){
+  const team=app.team;if(!team)return;
+  modal('Team and workspaces','Share this local workspace with other accounts on this Mac.',`<div class="field"><label for="team-workspace">Active workspace</label><select id="team-workspace">${team.workspaces.map(w=>`<option value="${e(w.id)}"${w.id===team.current.id?' selected':''}>${e(w.name)} · ${e(w.role)}</option>`).join('')}</select></div><button class="btn" data-action="switch-workspace">Switch workspace</button><p class="muted-note">Managers approve decisions and manage members. Buyers review orders, record receipts and follow up. Viewers can read and export. Invitations expire after seven days and must be accepted by the named account.</p><div class="table-wrap"><table><thead><tr><th>Member</th><th>Role</th></tr></thead><tbody>${team.members.map(m=>`<tr><td>${e(m.name)}<div class="secondary-text">${e(m.email)}</div></td><td>${isManager()&&!m.owner&&m.id!==app.user.id?`<select data-member-role="${e(m.id)}" aria-label="Role for ${e(m.name)}">${['manager','buyer','viewer','remove'].map(r=>`<option value="${r}"${r===m.role?' selected':''}>${r==='remove'?'Remove access':r}</option>`).join('')}</select>`:e(m.role)+(m.owner?' (owner)':'')}</td></tr>`).join('')}</tbody></table></div>${isManager()?`<div class="divider">INVITE A TEAMMATE</div><form id="invite-form">${namedField('Account email','email','','email','required maxlength="254"')}<div class="field"><label for="invite-role">Role</label><select id="invite-role" name="role"><option value="buyer">Buyer</option><option value="viewer">Viewer</option><option value="manager">Manager</option></select></div><button class="btn" data-submit>Create invitation</button></form><div id="invite-result"></div>${team.invitations.map(i=>`<p>${e(i.email)} · ${e(i.role)} <button class="text-button" data-revoke-invite="${e(i.id)}">Revoke</button></p>`).join('')}`:''}<div class="divider">JOIN A WORKSPACE</div><form id="accept-invite-form">${namedField('Invitation code','token','','text','required minlength="64" maxlength="64" autocomplete="off"')}<button class="btn" data-submit>Accept invitation</button></form><details><summary>Team activity</summary>${team.events.map(v=>`<p>${e(fullDate(v.at))} · ${e(v.actor)} · ${e(v.message)}</p>`).join('')||'<p>No team changes yet.</p>'}</details>`,'<button class="btn" data-action="close">Close</button>',true);
+  document.querySelectorAll('[data-member-role]').forEach(el=>el.addEventListener('change',async()=>{try{app.team=await api('/api/team',{method:'POST',body:{action:'member',payload:{id:el.dataset.memberRole,role:el.value}}});openTeam();}catch(error){formError(error.message);}}));
+}
+async function handleBuyerClick(event){
+  const target=event.target;
+  const selection=target.closest('[data-select-order]');if(selection){event.stopPropagation();selection.checked?selectedOrders.add(selection.dataset.selectOrder):selectedOrders.delete(selection.dataset.selectOrder);document.querySelectorAll('.selection-count').forEach(el=>el.textContent=selectedOrders.size+' selected');return true;}
+  if(target.closest('[data-select-page]')){const checked=target.checked;document.querySelectorAll('[data-select-order]').forEach(el=>{el.checked=checked;checked?selectedOrders.add(el.dataset.selectOrder):selectedOrders.delete(el.dataset.selectOrder);});document.querySelectorAll('.selection-count').forEach(el=>el.textContent=selectedOrders.size+' selected');return true;}
+  const sort=target.closest('[data-sort]');if(sort){sortDirection=tableSort===sort.dataset.sort?-sortDirection:1;tableSort=sort.dataset.sort;render();return true;}
+  const view=target.closest('[data-work-view]');if(view){workView=view.dataset.workView;pageIndex=0;render();return true;}
+  const receipt=target.closest('[data-receipt]');if(receipt){openReceipt(receipt.dataset.receipt);return true;}
+  const contact=target.closest('[data-contact]');if(contact){openContact(contact.dataset.contact);return true;}
+  const message=target.closest('[data-correspondence]');if(message){openCorrespondence(message.dataset.correspondence);return true;}
+  const voidReceipt=target.closest('[data-void-receipt]');if(voidReceipt){modal('Correct receipt','The original receipt remains in history. Record a corrected delivery after voiding.',`<form id="void-receipt-form" data-id="${e(voidReceipt.dataset.line)}" data-receipt="${e(voidReceipt.dataset.voidReceipt)}">${namedField('Correction reason','reason','','text','required maxlength="1000"')}<button class="btn btn-danger" data-submit>Void receipt</button></form>`,'<button class="btn" data-action="close">Cancel</button>');return true;}
+  const revoke=target.closest('[data-revoke-invite]');if(revoke){try{app.team=await api('/api/team',{method:'POST',body:{action:'revoke',payload:{id:revoke.dataset.revokeInvite}}});openTeam();}catch(error){formError(error.message);}return true;}
+  const action=target.closest('[data-action]')?.dataset.action;
+  if(action==='team'){openTeam();return true;}
+  if(action==='switch-workspace'){try{await api('/api/team',{method:'POST',body:{action:'switch',payload:{id:$('#team-workspace').value}}});closeOverlay();clearChat();await boot();toast('Workspace switched.');}catch(error){formError(error.message);}return true;}
+  if(action==='save-import-template'){if(await command('import-template',{name:$('#template-name').value,mapping:importMapping}))toast('Import mapping saved.');return true;}
+  if(action==='density'){compactTable=!compactTable;savePreferences();render();return true;}
+  if(action==='bulk-assign'){if(!selectedOrders.size){toast('Select order lines first.',true);return true;}modal('Assign selected lines',`${selectedOrders.size} lines will receive this owner.`,`<form id="bulk-assign-form">${namedField('Owner name or email','owner',app.user.email||'','text','required maxlength="100"')}<button class="btn btn-primary" data-submit>Assign lines</button></form>`,'<button class="btn" data-action="close">Cancel</button>');return true;}
+  if(action==='save-view'){modal('Save current view','Saved on this browser for your account and workspace.',`<form id="save-view-form">${namedField('View name','name','','text','required maxlength="60"')}<button class="btn btn-primary">Save view</button></form>`,'<button class="btn" data-action="close">Cancel</button>');return true;}
+  return false;
+}
+document.addEventListener('change',event=>{if(event.target.id==='saved-view'&&event.target.value!==''){const v=savedViews[Number(event.target.value)];if(!v)return;page=['work','orders','exceptions'].includes(v.page)?v.page:'work';workView=v.workView||'all';filter=v.filter||'all';supplier=v.supplier||'';query=v.query||'';tableSort=['priority','po','sku','requestedDate','owner','followUpDate'].includes(v.sort)?v.sort:'priority';sortDirection=v.direction===-1?-1:1;pageIndex=0;history.replaceState(null,'','#'+page);render();}});
+document.addEventListener('submit',async event=>{
+  const form=event.target;
+  const commands={'decision-form':'decision','correspondence-form':'correspondence','receipt-form':'receipt','void-receipt-form':'void-receipt','contact-form':'contact','bulk-assign-form':'bulk-assign'};
+  if(!commands[form.id]&&!['save-view-form','invite-form','accept-invite-form'].includes(form.id))return;
+  event.preventDefault();if(!form.reportValidity()||busy)return;
+  const payload=Object.fromEntries(new FormData(form));if(form.dataset.id)payload.id=form.dataset.id;
+  if(form.id==='save-view-form'){savedViews=savedViews.filter(v=>v.name!==payload.name).slice(-19);savedViews.push({name:payload.name,page,workView,filter,supplier,query,sort:tableSort,direction:sortDirection});savePreferences();closeOverlay();render();return;}
+  if(['invite-form','accept-invite-form'].includes(form.id)){
+    busy=true;setBusy(true);
+    try{const result=await api('/api/team',{method:'POST',body:{action:form.id==='invite-form'?'invite':'accept',payload}});app.team=result;if(result.token){$('#invite-result').innerHTML=`<p>Share this code privately with ${e(payload.email)}. No email was sent.</p><textarea readonly aria-label="Invitation code">${e(result.token)}</textarea>`;}else{closeOverlay();clearChat();await boot();toast('Joined workspace.');}}catch(error){formError(error.message);}finally{busy=false;setBusy(false);}return;
+  }
+  if(form.id==='contact-form')payload.supplier=form.dataset.supplier;
+  if(form.id==='void-receipt-form')payload.receiptId=form.dataset.receipt;
+  if(form.id==='bulk-assign-form')payload.ids=[...selectedOrders];
+  if(await command(commands[form.id],payload)){if(form.id==='bulk-assign-form')selectedOrders.clear();closeOverlay();render();if(payload.id)openOrder(payload.id);toast('Saved to workspace history.');}
+});
+
+// Downloads and source links keep the workspace that was visible when clicked.
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href]');
+  if (!link || !app?.workspace?.id) return;
+  const url = new URL(link.href, location.href);
+  if (url.origin === location.origin && (url.pathname === '/api/export' || url.pathname.startsWith('/api/documents/'))) { url.searchParams.set('workspace', app.workspace.id); link.href = url.href; }
+}, true);
 </script></body></html>

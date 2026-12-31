@@ -1,4 +1,4 @@
-import { AppError, emptyState, applyCommand, analyzeAll, exportCSV, text } from './core.mjs';
+import { AppError, emptyState, applyCommand, analyzeAll, exportCSV, text, documentReferenced } from './core.mjs';
 import { demoState } from './demo.mjs';
 import { quickAnswer, askAgent } from './assistant.mjs';
 const MAX_UPLOAD = 8 * 1024 * 1024;
@@ -26,7 +26,7 @@ async function loadWorkspace(env, owner) {
 }
 async function persist(env, owner, next, revision) {
   const encoded = JSON.stringify(next);
-  if (new TextEncoder().encode(encoded).length > 1500000) throw new AppError('This pilot workspace has reached its storage limit. Export your data and clear completed orders before adding more.');
+  if (new TextEncoder().encode(encoded).length > (env.LOCAL_MODE ? 12000000 : 1500000)) throw new AppError('This pilot workspace has reached its storage limit. Export your data and clear completed orders before adding more.');
   const result = await env.DB.prepare('UPDATE workspaces SET state_json = ?, revision = revision + 1, updated_at = ? WHERE owner_id = ? AND revision = ?').bind(encoded, new Date().toISOString(), owner, revision).run();
   if (result.meta.changes !== 1) throw new AppError('This workspace changed in another tab. Reload to get the latest version before saving.', 409);
   return revision + 1;
@@ -56,7 +56,7 @@ async function routeRequest(request, env) {
     throw new AppError('Account management is not available in this hosting mode.', 503);
   }
   const localUser = env.LOCAL_MODE ? env.AUTH?.authenticate(request) : null;
-  const owner = env.LOCAL_MODE ? localUser?.id : request.headers.get('oai-authenticated-user-id');
+  let owner = env.LOCAL_MODE ? localUser?.id : request.headers.get('oai-authenticated-user-id');
   if (!owner) throw new AppError('Sign in to access your workspace.', 401);
   if (!env.DB || !env.BUCKET) throw new AppError('Workspace storage is not configured.', 503);
   const actor = localUser?.email || request.headers.get('oai-authenticated-user-email') || 'Workspace owner';
@@ -64,10 +64,25 @@ async function routeRequest(request, env) {
     if (request.headers.get('origin') && request.headers.get('origin') !== url.origin) throw new AppError('Cross-origin changes are not allowed.', 403);
     if (request.headers.get('x-supplysignal') !== '1') throw new AppError('Missing application request header.', 403);
   }
+  let workspace = { id: owner, role: 'manager', owner: true };
+  if (env.LOCAL_MODE && env.TEAM) {
+    const requestedWorkspace = request.headers.get('x-supplysignal-workspace') || url.searchParams.get('workspace');
+    workspace = env.TEAM.resolve(localUser, requestedWorkspace);
+    if (requestedWorkspace && requestedWorkspace !== workspace.id) throw new AppError('This workspace is no longer available to your account. Reload to switch workspaces.', 403);
+    if (path === '/api/team') {
+      if (request.method === 'GET') return json(env.TEAM.info(localUser, requestedWorkspace));
+      if (request.method !== 'POST') throw new AppError('Method not allowed.', 405);
+      const { action, payload } = await bodyJSON(request, 16000);
+      try { return json({ ...env.TEAM.change(localUser, action, payload, requestedWorkspace), ...env.TEAM.info(localUser, ['switch','accept'].includes(action) ? null : requestedWorkspace) }); }
+      catch (error) { throw new AppError(error.message, 400); }
+    }
+    owner = workspace.id;
+  }
+  if (workspace.role === 'viewer' && !['GET','HEAD'].includes(request.method) && path !== '/api/assistant') throw new AppError('Viewers have read-only workspace access.', 403);
   if (path === '/api/bootstrap' && request.method === 'GET') {
     const data = await loadWorkspace(env, owner);
     const documents = (await env.DB.prepare('SELECT id, filename, mime, size, created_at FROM documents WHERE owner_id = ? ORDER BY created_at DESC LIMIT 200').bind(owner).all()).results;
-    return json({ ...data, orders: analyzeAll(data.state), documents, user: localUser || { email: actor }, capabilities: { assistant: Boolean(env.LOCAL_MODE && env.generateLocal), extraction: Boolean(env.EXTRACTOR_URL && env.EXTRACTOR_TOKEN), hosted: !env.LOCAL_MODE, accounts: Boolean(env.LOCAL_MODE && env.AUTH) } });
+    return json({ ...data, orders: analyzeAll(data.state), documents, workspace, user: localUser || { email: actor }, capabilities: { team: Boolean(env.LOCAL_MODE && env.TEAM), assistant: Boolean(env.LOCAL_MODE && env.generateLocal), extraction: Boolean(env.EXTRACTOR_URL && env.EXTRACTOR_TOKEN), hosted: !env.LOCAL_MODE, accounts: Boolean(env.LOCAL_MODE && env.AUTH) } });
   }
   if (path === '/api/assistant' && request.method === 'POST') {
     const data = await bodyJSON(request, 16000);
@@ -88,6 +103,9 @@ async function routeRequest(request, env) {
   if (path === '/api/command' && request.method === 'POST') {
     const { revision, command, payload } = await bodyJSON(request);
     if (!Number.isInteger(revision) || revision < 0) throw new AppError('A valid workspace revision is required.');
+    if (workspace.role !== 'manager' && ['settings','clear','demo'].includes(command)) throw new AppError('Only managers can change workspace settings or clear data.', 403);
+    if (workspace.role !== 'manager' && command === 'decision' && ['accept','close'].includes(payload?.action)) throw new AppError('A manager must approve or close this decision.', 403);
+    if (workspace.role !== 'manager' && command === 'update' && payload?.status === 'resolved') throw new AppError('A manager must close this decision.', 403);
     const current = await loadWorkspace(env, owner);
     if (revision !== current.revision) throw new AppError('This workspace changed in another tab. Reload before saving.', 409);
     let next;
@@ -96,6 +114,7 @@ async function routeRequest(request, env) {
       next = demoState();
     } else {
       if (command === 'confirmation' && payload?.confirmation?.sourceId) await findDocument(env, owner, payload.confirmation.sourceId);
+      if (command === 'receipt' && payload?.sourceId) await findDocument(env, owner, payload.sourceId);
       next = applyCommand(current.state, command, payload, actor);
     }
     const newRevision = await persist(env, owner, next, revision);
@@ -131,7 +150,7 @@ async function routeRequest(request, env) {
     }
     if (request.method === 'DELETE') {
       const { state } = await loadWorkspace(env, owner);
-      if (state.orders.some(o => o.confirmation?.sourceId === doc.id)) throw new AppError('This document is attached to a reviewed confirmation. Replace that source before deleting it.');
+      if (documentReferenced(state, doc.id)) throw new AppError('This document is retained as evidence in an order, decision, or receipt and cannot be deleted.');
       await env.DB.prepare('DELETE FROM documents WHERE id = ? AND owner_id = ?').bind(doc.id, owner).run(); await env.BUCKET.delete(doc.object_key);
       return json({ ok: true });
     }

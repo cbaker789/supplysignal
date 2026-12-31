@@ -25,7 +25,7 @@ globalThis.fetch=async(input,options={})=>{
     }
     const match=path.match(/^\/api\/documents\/([a-zA-Z0-9-]+)$/);
     if(match&&options.method==='DELETE'){
-      if(record.state.orders.some(o=>o.confirmation?.sourceId===match[1]))throw new AppError('This document is attached to a reviewed confirmation. Replace that source before deleting it.');
+      if(documentReferenced(record.state,match[1]))throw new AppError('This document is retained as order evidence and cannot be deleted.');
       const db=await offlineDB;await new Promise((resolve,reject)=>{const tx=db.transaction('documents','readwrite');tx.objectStore('documents').delete(match[1]);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});return offlineJson({ok:true});
     }
     throw new AppError('This action requires the server application.',503);

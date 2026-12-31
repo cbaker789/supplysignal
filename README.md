@@ -1,8 +1,8 @@
 # SupplySignal
 
 A working procurement exception-management MVP. Import open purchase orders,
-review supplier confirmations, flag changed commitments, assign follow-ups and
-keep a record of decisions.
+refresh supplier commitments, manage daily follow-ups, record decisions and
+actual receipts, and collaborate in shared local workspaces.
 
 ## Try it immediately
 
@@ -158,8 +158,8 @@ the suggested questions and PO lookup without model-generated replies.
 
 ## Implemented workflow
 
-- CSV import with validation and a preview. Duplicate PO-number/line combinations
-  cannot overwrite existing confirmations.
+- CSV import and repeatable refresh with column mapping, saved templates, and
+  new/changed/unchanged previews. Refresh preserves confirmations and buyer work.
 - Quantity shortfalls/overages, delivery-date delays, and price increases above
   configurable tolerances.
 - Split delivery schedules: sum scheduled quantities and identify late units.
@@ -167,15 +167,112 @@ the suggested questions and PO lookup without model-generated replies.
 - Ship dates remain distinct from delivery commitments.
 - Side-by-side PO/confirmation review, document attachments and source excerpts.
 - PDF, PNG, JPG, text and email-file storage, up to 8 MB per source.
-- Assignment, internal notes, open/in-review/resolved statuses and an audit trail.
+- Daily work views, saved filters, sorting, table density, bulk assignment,
+  follow-up dates, supplier contacts and linked correspondence records.
+- Explicit accept/correct/escalate/close decisions, separate accepted commitments,
+  previous PO/proposal history, and an audit trail without automatic truncation.
+- Partial receipts, packing-slip attachments, correction history and supplier
+  delivery metrics based on recorded receipts.
 - Supplier confirmation coverage and current-commitment metrics.
 - Spreadsheet-safe CSV exports, search, supplier filters and pagination.
 - Optimistic concurrency checks to prevent stale tabs overwriting newer work.
 - Optional AI-extracted suggestions, always reviewed before acceptance.
 
-The flagged order-value metric is the original value of unresolved flagged lines,
+The flagged order-value metric is the current PO value of unresolved flagged lines,
 not a savings estimate. Mixed currencies are not summed into one amount. Supplier
-metrics describe commitments, not actual delivery performance.
+commitment metrics remain separate from actual receipt metrics. Delivery metrics
+only describe the receipts recorded in SupplySignal, not an external ERP feed.
+
+## Buyer workspace workflows
+
+**My work today** opens by default. Use Assigned to me (matching your account name
+or email), Follow-up overdue, Unconfirmed due within seven days, and Waiting on
+supplier. The overdue view includes active lines with follow-up dates before the
+local calendar date. Open a line to set its owner, next action, deadline and notes.
+Use checkboxes to assign up to 200 lines together. Sort by table headings; save a
+filter/sort combination or switch row density. Saved views are specific to this
+browser, account and workspace.
+
+**Import orders** defaults to refresh mode. Map the columns in an ERP CSV export,
+save the mapping, then inspect every new, changed and unchanged line. Refresh
+updates PO fields and reopens changed lines; it retains buyer ownership, notes,
+confirmations, accepted commitments, receipts and decision history. It never
+removes lines omitted from the export. Duplicate rows in one file are rejected.
+Supplier, SKU, unit and currency identity changes require separate review. The
+first PO baseline and subsequent revisions remain available in the review panel.
+
+**Supplier follow-up** supports editable drafts, supplier contacts, and manually
+recorded sent emails, replies and calls, each attached to a specific PO line.
+Saving a draft does not send it. Recording an already-sent email sets Waiting on
+supplier; recording a reply sets In review. Set a follow-up date to bring it into
+the daily queue. There is no mailbox connection, automatic email sending, or
+supplier-facing portal in this release.
+
+**Decisions** require a reason. Accepting a proposal snapshots the accepted
+quantity, price and delivery date without rewriting the PO. A later proposal or
+changed PO reopens review and preserves the previous acceptance. Unit/currency
+mismatches must be resolved before acceptance. Use Request correction, Escalate,
+or Close with reason for the other outcomes.
+
+**Receiving** records partial deliveries, actual dates, packing-slip references
+and optional uploaded evidence. Outstanding quantities use the accepted quantity,
+or the current PO when no proposal has been accepted. Receipts cannot exceed that
+quantity. Correct a receipt by voiding it with a reason, then enter the replacement;
+the original evidence remains. Supplier cards distinguish current commitments
+from completed-line on-time performance and 30/60/90-day receipt-event counts.
+Due dates are captured at receipt time so later PO edits do not rewrite history.
+These measures do not infer unrecorded deliveries or inventory availability.
+
+## Shared local workspaces
+
+Open **Team and workspaces** in the local server app. A manager creates an
+invitation for a teammate's account email and shares its code privately. The
+recipient signs in (or creates a local account), opens the same screen, and
+accepts the code. Invitations expire in seven days and are single-use. They are
+not emailed. Switching workspaces preserves each account's personal workspace.
+
+- Managers invite/revoke members, approve or close decisions, and manage settings.
+- Buyers import, review confirmations, assign work, follow up and record receipts.
+- Viewers read, export and ask questions without changing workspace data.
+
+The server checks roles for each request. Removing a member immediately removes
+access to shared orders and documents. A separate team log retains invitation and
+permission changes. Shared local workspaces are for accounts using this Mac's
+loopback server; this does not turn the development server into a network service.
+Hosted Sites retain host-managed identity and isolated workspaces. Account and
+password recovery remain the local demo mechanism described above.
+
+## Full local backup and restore
+
+Stop the SupplySignal server first (Activity Monitor → SupplySignal → Quit for
+the desktop launcher, or Ctrl-C in its terminal). Then run:
+
+```sh
+npm run backup
+# Or specify a new destination folder outside .local:
+npm run backup -- /path/to/new-backup-folder
+
+# Restore an existing backup:
+npm run restore -- /path/to/backup-folder
+```
+
+Backups include a consistent SQLite snapshot (accounts, workspaces, all retained
+history, team access) and uploaded document objects. The default destination is
+an ignored `.backups/` folder. Database integrity and referenced document files
+are checked before completion. Backups contain private account and supplier data;
+keep them in a protected location. Environment credentials are not included.
+
+Restore validates the backup before replacing live data. Previous data is retained
+in `.local/restore-previous-<timestamp>`; sessions, reset links, pending SMS
+challenges and invitations are invalidated so users sign in again. Passwords and
+enrolled phone factors are preserved. Restart SupplySignal after completion.
+The round-trip test checks records, document contents, rollback prerequisites and
+session invalidation. Backups should also be copied to a separate storage device.
+
+`SUPPLYSIGNAL_DATA_DIR` selects a different local data directory for development
+or isolated testing. A process lock prevents the server and backup/restore tools
+from writing to the same directory concurrently. The standalone HTML demo keeps
+its separate browser storage; these backup commands cover the local server only.
 
 ## Optional Hugging Face model extraction
 
@@ -295,8 +392,7 @@ sign-in after reset passed, with desktop and mobile layouts inspected.
   do not establish customer savings or extraction accuracy.
 - Add shared organization membership/roles, billing and usage enforcement if
   multiple users need the same company workspace.
-- Add durable processing jobs, rate limits, operational monitoring, backup/
-  restore verification and a documented retention policy.
+- Add durable processing jobs, rate limits, operational monitoring, off-device backup scheduling and a documented retention policy.
 - Track PO revisions and actual receipts before offering supplier on-time
   delivery scores, stockout predictions or automatic ERP updates.
 

@@ -47,7 +47,7 @@ test('rejects malformed CSV, duplicate headers and impossible dates',()=>{
 });
 test('imports are atomic and duplicate PO lines cannot overwrite reviewed data',()=>{
   const state=emptyState();state.orders.push(order());
-  const csv='po_number,line,supplier,sku,quantity,unit_price,delivery_date\nPO-2,10,S,A,10,8,2027-03-12\nPO-1,10,S,A,10,8,2027-03-12';
+  const csv='po_number,line,supplier,sku,quantity,unit_price,delivery_date\nPO-2,10,S,A,10,8,2027-03-12\nPO-1,10,Example supplier,A-1,10,8,2027-03-12';
   assert.throws(()=>applyCommand(state,'import',{csv},'buyer'),/already exists/);assert.equal(state.orders.length,1);assert.equal(state.audit.length,0);
 });
 test('saving a confirmation reopens resolved work and creates an audit event',()=>{
