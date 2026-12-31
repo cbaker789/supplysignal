@@ -1,3 +1,4 @@
+import { twilioVerify } from './sms.mjs';
 import { generateLocal } from './ollama.mjs';
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
@@ -20,7 +21,7 @@ const DB = { prepare(sql) { const statement = db.prepare(sql); let args = []; re
 const objectPath = key => resolve('.local/objects', Buffer.from(key).toString('hex'));
 const BUCKET = { async put(key, bytes) { await writeFile(objectPath(key), bytes); }, async get(key) { try { const b = await readFile(objectPath(key)); return { body: b, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }; } catch { return null; } }, async delete(key) { try { await unlink(objectPath(key)); } catch (e) { if (e.code !== 'ENOENT') throw e; } } };
 const port = Number(process.env.PORT || 4173);
-const AUTH = createLocalAuth({ db, origin: `http://127.0.0.1:${port}`, mailDirectory: resolve('.local/mail') });
+const AUTH = createLocalAuth({ db, sms: twilioVerify(process.env), origin: `http://127.0.0.1:${port}`, mailDirectory: resolve('.local/mail') });
 const server = createServer(async (req, res) => {
   try {
     const host = req.headers.host;

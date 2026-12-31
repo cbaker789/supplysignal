@@ -397,6 +397,7 @@ async function boot() {
   try {
     const session = await api('/api/auth/session');
     authMode = session.mode;
+    phoneStatus = { phone:session.phone, delivery:session.delivery };
     if (authMode === 'local') {
       if (location.hash.startsWith('#reset-password=')) {
         resetToken = location.hash.slice('#reset-password='.length);
@@ -449,26 +450,71 @@ function showAuth(view = 'sign-in', message = '') {
   $('#auth-root').innerHTML = `<div class="auth-layout"><section class="auth-story"><a class="brand" href="#sign-in" data-auth-view="sign-in"><span class="brand-mark">${icon('trend')}</span><span>Supply<span class="brand-light">Signal</span><small>PROCUREMENT INTELLIGENCE</small></span></a><div><div class="eyebrow">CLARITY IN EVERY COMMITMENT</div><h1>Better purchasing<br>starts with a<br>clearer signal.</h1><p>Keep orders, supplier confirmations, and the next steps together.</p><div class="auth-benefit">${icon('check')} Your own purchasing workspace</div><div class="auth-benefit">${icon('check')} A record of every decision</div></div><small>SupplySignal · Local desktop workspace</small></section><section class="auth-form-panel" aria-labelledby="auth-title"><div class="auth-form-inner"><div class="eyebrow">YOUR WORKSPACE</div><h2 id="auth-title" tabindex="-1">${title}</h2><p class="subtitle">${description}</p>${message ? `<div class="auth-message" role="status">${e(message)}</div>` : ''}<div id="form-error" aria-live="polite"></div>${missingToken ? '<p class="error-message">Open the complete link in your reset email, or request a new one.</p><a href="#forgot-password" data-auth-view="forgot-password">Request a new reset link</a>' : `<form id="auth-form" data-view="${view}">${fields}${view === 'sign-in' ? '<div class="auth-forgot"><a href="#forgot-password" data-auth-view="forgot-password">Forgot password?</a></div>' : ''}<button class="btn btn-primary auth-submit" type="submit" data-submit>${submitLabel}</button></form>`}${view === 'sign-in' ? '<p class="auth-switch">New to SupplySignal? <a href="#create-account" data-auth-view="create-account">Create an account</a></p>' : '<p class="auth-switch"><a href="#sign-in" data-auth-view="sign-in">Back to sign in</a></p>'}${view === 'forgot-password' ? '<div class="auth-demo-note"><strong>Demo email delivery</strong><p>No email is sent. Reset emails are saved in this project’s <code>.local/mail</code> folder. In Finder, press ⌘⇧. to show hidden folders, then open the newest HTML file.</p></div>' : '<p class="auth-footnote">Accounts and workspaces are stored on this Mac.</p>'}</div></section></div>`;
   requestAnimationFrame(() => $('#auth-title')?.focus());
 }
+let phoneStatus = {};
+function phoneSettings() {
+  const enabled = Boolean(phoneStatus.phone);
+  const status = enabled ? 'On · ' + e(phoneStatus.phone) : 'Off';
+  return `<div class="divider">TWO-FACTOR AUTHENTICATION</div>
+    <p>SMS verification · <strong>${status}</strong></p>
+    ${phoneStatus.delivery ? `<button class="btn" data-action="phone-settings" type="button">${enabled ? 'Disable' : 'Enable'} phone verification</button>`
+      : '<p class="muted-note">Twilio Verify is unavailable. Configure the SMS service and restart SupplySignal.</p>'}`;
+}
+function openPhoneSettings() {
+  const enabled = Boolean(phoneStatus.phone);
+  modal(enabled ? 'Disable phone verification' : 'Enable phone verification',
+    enabled ? 'Confirm with a code sent to ' + e(phoneStatus.phone) + '.' : 'Verify a mobile number to require an SMS code at each sign-in.',
+    `<form id="phone-form" data-action-name="${enabled?'phone-disable':'phone-enable'}">
+      ${enabled ? '' : authInput('Mobile number with country code','phone','tel','tel','placeholder="+1 202 555 0123" maxlength="25"')}
+      ${passwordInput('Current password','password',true)}
+      <p class="muted-note">Twilio will send a text message. Message and data rates may apply.</p>
+      <button class="btn btn-primary" data-submit>Send verification code</button></form>`,
+    '<button class="btn" data-action="close">Cancel</button>');
+}
+function showPhoneCode(result) {
+  const login = result.purpose === 'login';
+  const label = login ? 'Verify and sign in' : result.purpose === 'enable' ? 'Verify and enable' : 'Verify and disable';
+  const form = `<form id="phone-form" data-action-name="phone-verify">
+    ${authInput('Six-digit code','code','text','one-time-code','inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6"')}
+    <p class="muted-note">Expires in five minutes. If the code doesn’t arrive, start over to request another text.</p>
+    <button class="btn btn-primary auth-submit" data-submit>${label}</button></form>`;
+  const description = 'Enter the code sent to ' + e(result.phone) + '.';
+  if (login) {
+    $('.auth-form-inner').innerHTML = `<div class="eyebrow">TWO-FACTOR AUTHENTICATION</div><h2>Check your phone</h2>
+      <p class="subtitle">${description}</p><div id="form-error"></div>${form}
+      <p class="auth-switch"><a href="#sign-in" data-auth-view="sign-in">Back to sign in</a></p>`;
+  } else {
+    modal('Check your phone',description,form,'<button class="btn" data-action="close">Cancel</button>');
+  }
+  $('#phone-form').dataset.challenge = result.challenge;
+  $('#auth-code').focus();
+}
+
 function openAccount() {
-  modal('My account', 'Manage your profile and sign-in details.', `<form id="account-profile-form">${authInput('Full name', 'name', 'text', 'name', 'maxlength="80"')}<p class="muted-note">Email: <strong>${e(app.user.email)}</strong></p><button class="btn btn-primary" data-submit type="submit">Save profile</button></form><div class="divider">CHANGE PASSWORD</div><form id="account-password-form"><input type="hidden" name="username" autocomplete="username" value="${e(app.user.email)}">${passwordInput('Current password', 'currentPassword', true)}${passwordInput('New password')}${passwordInput('Confirm new password', 'confirm')}<p class="muted-note">Changing your password signs you out on every browser. Use 12–128 characters.</p><button class="btn" data-submit type="submit">Change password</button></form>`, '<button class="btn" data-action="close">Close</button>');
+  modal('My account', 'Manage your profile and sign-in details.', `<form id="account-profile-form">${authInput('Full name', 'name', 'text', 'name', 'maxlength="80"')}<p class="muted-note">Email: <strong>${e(app.user.email)}</strong></p><button class="btn btn-primary" data-submit type="submit">Save profile</button></form>${phoneSettings()}<div class="divider">CHANGE PASSWORD</div><form id="account-password-form"><input type="hidden" name="username" autocomplete="username" value="${e(app.user.email)}">${passwordInput('Current password', 'currentPassword', true)}${passwordInput('New password')}${passwordInput('Confirm new password', 'confirm')}<p class="muted-note">Changing your password signs you out on every browser. Use 12–128 characters.</p><button class="btn" data-submit type="submit">Change password</button></form>`, '<button class="btn" data-action="close">Close</button>');
   $('#auth-name').value = app.user.name;
 }
 document.addEventListener('submit', async event => {
   const form = event.target;
-  if (!form.matches('#auth-form,#account-profile-form,#account-password-form')) return;
+  if (!form.matches('#phone-form,#auth-form,#account-profile-form,#account-password-form')) return;
   event.preventDefault();
   if (authBusy || !form.reportValidity()) return;
   const data = Object.fromEntries(new FormData(form));
   if ('confirm' in data && data.password !== data.confirm) { formError('The passwords do not match.'); return; }
   delete data.confirm;
   const view = form.dataset.view;
-  const action = form.id === 'account-profile-form' ? 'profile' : form.id === 'account-password-form' ? 'password' : ({ 'sign-in': 'login', 'create-account': 'register', 'forgot-password': 'forgot-password', 'reset-password': 'reset-password' })[view];
+  if (form.dataset.challenge) data.challenge = form.dataset.challenge;
+  const action = form.id === 'phone-form' ? form.dataset.actionName : form.id === 'account-profile-form' ? 'profile' : form.id === 'account-password-form' ? 'password' : ({ 'sign-in': 'login', 'create-account': 'register', 'forgot-password': 'forgot-password', 'reset-password': 'reset-password' })[view];
   if (action === 'reset-password') data.token = resetToken;
   authBusy = true; setBusy(true);
   const feedback = $('#form-error'); if (feedback) feedback.replaceChildren();
   try {
     const result = await api('/api/auth/' + action, { method: 'POST', body: data });
-    if (action === 'forgot-password') {
+    if (result.challenge) {
+      if (form.isConnected) showPhoneCode(result);
+    } else if (action === 'phone-verify' && app) {
+      closeOverlay(); await boot(); accountChannel?.postMessage('profile');
+      toast(phoneStatus.phone ? 'Phone verification enabled.' : 'Phone verification disabled.');
+    } else if (action === 'forgot-password') {
       showAuth('forgot-password', result.message);
     } else if (action === 'profile') {
       app.user = result.user; updateProfile(); closeOverlay(); toast('Profile updated.'); accountChannel?.postMessage('profile');
@@ -705,6 +751,7 @@ document.addEventListener('click',async event=>{
   const deleteDoc=event.target.closest('[data-delete-document]');if(deleteDoc){const id=deleteDoc.dataset.deleteDocument;modal('Delete this document?','This permanently removes the file from your workspace.',`<p class="muted-note">Documents attached to reviewed confirmations cannot be deleted until the source is replaced.</p>`,`<button class="btn" data-action="close">Cancel</button><button class="btn btn-danger" data-delete-confirm="${e(id)}" data-submit>Delete document</button>`);return;}
   const deleteConfirm=event.target.closest('[data-delete-confirm]');if(deleteConfirm){try{await api('/api/documents/'+deleteConfirm.dataset.deleteConfirm,{method:'DELETE'});app.documents=app.documents.filter(d=>d.id!==deleteConfirm.dataset.deleteConfirm);closeOverlay();render();toast('Document deleted.');}catch(error){formError(error.message);}return;}
   const button=event.target.closest('[data-action]');if(!button)return;const a=button.dataset.action;
+  if(a==='phone-settings'){openPhoneSettings();return;}
   if(a==='account'){openAccount();return;}
   if(a==='signout'){try{await api('/api/auth/logout',{method:'POST',body:{}});accountChannel?.postMessage('signed-out');location.hash='#sign-in';location.reload();}catch(error){toast(error.message,true);}return;}
   if(a==='menu'){$('#sidebar').classList.toggle('open');return;}

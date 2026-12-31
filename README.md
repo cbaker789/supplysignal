@@ -61,6 +61,27 @@ its source and installer are tracked in Git so each Mac can create its own copy.
 It uses the same `.local` data as `npm run dev` and does not bundle Node.js or
 the optional AI extraction service.
 
+## Phone verification with Twilio Verify
+
+The local server and Desktop app offer optional SMS two-factor authentication.
+Hosted Sites use their own sign-in. The standalone HTML demo has no accounts.
+
+1. Set up a [Twilio Verify service](https://www.twilio.com/docs/verify/api/verification) with six-digit SMS codes.
+2. Fill in `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_VERIFY_SERVICE_SID`
+   in the project's ignored `.env.local` file. See `.env.example`. Restart the server.
+3. Sign in and open **My account → Enable phone verification**. Enter your mobile
+   number with country code and your current password. Enter the SMS code to enroll.
+4. Sign out and sign back in. After the password check, enter the code sent to
+   your enrolled number. Each challenge lasts up to five minutes with five tries.
+   Start over to request another message. SMS charges may apply.
+
+Enabling or disabling verification signs out other sessions. To change numbers,
+disable verification using the current password and old phone, then enroll the
+new number. Do this before losing access to the old number. There is no lost-phone
+recovery flow. Password resets retain the phone requirement, and enrolled accounts
+cannot sign in while Twilio is unavailable. The database stores the enrolled number.
+Twilio receives the number and checks the code. No codes are saved locally.
+
 ## Local accounts and password recovery
 
 The server and Desktop app support account creation, sign-in, sign-out, profile

@@ -37,7 +37,7 @@ const publicUser = row => row ? { id: row.id, email: row.email, name: row.name }
 
 // This adapter is only mounted by the loopback Node server. Hosted Sites use
 // their trusted identity provider, and never expose these local demo accounts.
-export function createLocalAuth({ db, origin, mailDirectory, now = Date.now }) {
+export function createLocalAuth({ db, origin, mailDirectory, now = Date.now, sms = null }) {
   const canonical = new URL(origin);
   if (canonical.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(canonical.hostname)) {
     throw new Error('Local demo accounts require a loopback HTTP origin.');
@@ -102,12 +102,74 @@ export function createLocalAuth({ db, origin, mailDirectory, now = Date.now }) {
       ...(sessionCookie ? { 'set-cookie': sessionCookie } : {}),
     } });
   }
+  const factorFor = id => db.prepare('SELECT * FROM phone_factors WHERE account_id = ?').get(id);
+  const masked = phone => '••• ••• ' + phone.slice(-4);
+  const invalidCode = () => new AuthError('Invalid or expired code. Try again or start over for a new code.', 400);
+
+  async function startPhone(user, purpose, phone) {
+    limit('phone-account:' + user.id, 5);
+    limit('phone-number:' + phone, 8);
+    const challenge = randomBytes(32).toString('hex');
+    const key = hashToken(challenge);
+    const expires = now() + 5 * 60 * 1000;
+    db.prepare('DELETE FROM phone_challenges WHERE expires_at <= ?').run(now());
+    db.prepare(`INSERT OR REPLACE INTO phone_challenges
+      (account_id,challenge_hash,purpose,phone,delivery,verifier,expires_at)
+      VALUES (?,?,?,?,?,?,?)`).run(user.id,key,purpose,phone,sms?.mode,'',expires);
+    try {
+      const verifier = await sms.send(phone);
+      const updated = db.prepare('UPDATE phone_challenges SET verifier = ? WHERE challenge_hash = ?').run(verifier,key);
+      if (!updated.changes) throw invalidCode();
+    } catch (error) {
+      db.prepare('DELETE FROM phone_challenges WHERE challenge_hash = ?').run(key);
+      if (error instanceof AuthError) throw error;
+      throw new AuthError('Could not deliver the verification code. Please try again later.', 503);
+    }
+    return reply({ challenge, purpose, phone:masked(phone), delivery:sms?.mode }, 202);
+  }
+
+  async function verifyPhone(request, data) {
+    if (typeof data.challenge !== 'string' || !/^[a-f0-9]{64}$/.test(data.challenge) ||
+        typeof data.code !== 'string' || !/^\d{6}$/.test(data.code)) throw invalidCode();
+    const key = hashToken(data.challenge);
+    const row = db.prepare(`UPDATE phone_challenges SET attempts = attempts + 1
+      WHERE challenge_hash = ? AND delivery = ? AND verifier != '' AND expires_at > ? AND attempts < 5
+      RETURNING *`).get(key,sms?.mode,now());
+    if (!row) throw invalidCode();
+    const id = row.account_id;
+    if (row.purpose !== 'login' && requireUser(request).id !== id) throw invalidCode();
+    let valid;
+    try { valid = await sms.check(row, data.code); }
+    catch { throw new AuthError('Verification service unavailable. Try again later.',503); }
+    if (!valid) throw invalidCode();
+    return transaction(() => {
+      const consumed = db.prepare('DELETE FROM phone_challenges WHERE challenge_hash = ? AND expires_at > ?').run(key,now());
+      if (!consumed.changes) throw invalidCode();
+      const factor = factorFor(id);
+      if (row.purpose === 'enable') {
+        if (factor) throw invalidCode();
+        db.prepare('INSERT INTO phone_factors VALUES (?,?,?)').run(id,row.phone,row.delivery);
+      } else {
+        if (factor?.phone !== row.phone || factor.delivery !== row.delivery) throw invalidCode();
+        if (row.purpose === 'disable') db.prepare('DELETE FROM phone_factors WHERE account_id = ?').run(id);
+      }
+      if (row.purpose !== 'login') {
+        if (requireUser(request).id !== id) throw invalidCode();
+        db.prepare('DELETE FROM account_sessions WHERE account_id = ?').run(id);
+      }
+      return reply({ok:true},200,newSession(id));
+    });
+  }
+
   async function handle(request) {
     try {
       const url = new URL(request.url);
       const action = url.pathname.replace('/api/auth/', '');
       if (action === 'session' && request.method === 'GET') {
-        return reply({ mode: 'local', user: authenticate(request), recovery: 'demo-mail' });
+        const user = authenticate(request);
+        const factor = user && factorFor(user.id);
+        return reply({ mode:'local', user, recovery:'demo-mail', delivery:sms?.mode,
+          phone:factor ? masked(factor.phone) : null });
       }
       if (request.method !== 'POST') throw new AuthError('Endpoint not found.', 404);
       if ((request.headers.get('origin') && request.headers.get('origin') !== url.origin) || request.headers.get('x-supplysignal') !== '1' || request.headers.get('sec-fetch-site') === 'cross-site') {
@@ -144,7 +206,30 @@ export function createLocalAuth({ db, origin, mailDirectory, now = Date.now }) {
         if (!await matchesPassword(data.password, user?.password_hash)) throw new AuthError('Email or password is incorrect.', 401);
         // A reset that completed while scrypt was running must win over this login.
         if (db.prepare('SELECT password_hash FROM accounts WHERE id = ?').get(user.id)?.password_hash !== user.password_hash) throw new AuthError('Email or password is incorrect.', 401);
+        const factor = factorFor(user.id);
+        if (factor) {
+          if (factor.delivery !== sms?.mode) throw new AuthError('Restore the configured SMS service to sign in.',503);
+          return await startPhone(user,'login',factor.phone);
+        }
         return reply({ user: publicUser(user) }, 200, newSession(user.id));
+      }
+      if (action.startsWith('phone-') && !sms) throw new AuthError('Twilio Verify is not configured.',503);
+      if (action === 'phone-verify') return await verifyPhone(request,data);
+      if (action === 'phone-enable' || action === 'phone-disable') {
+        const user = requireUser(request);
+        limit('phone-settings:' + user.id, 6);
+        const saved = db.prepare('SELECT password_hash FROM accounts WHERE id = ?').get(user.id);
+        if (!await matchesPassword(data.password,saved.password_hash)) throw new AuthError('Current password is incorrect.',403);
+        requireUser(request);
+        const factor = factorFor(user.id);
+        if (action === 'phone-disable') {
+          if (!factor || factor.delivery !== sms?.mode) throw new AuthError('Check your phone settings.',409);
+          return await startPhone(user,'disable',factor.phone);
+        }
+        if (factor) throw new AuthError('Disable your current number before changing it.',409);
+        const phone = typeof data.phone === 'string' ? data.phone.replace(/[ ()-]/g,'') : '';
+        if (!/^\+[1-9]\d{7,14}$/.test(phone)) throw new AuthError('Include your country code, for example +1 202 555 0123.');
+        return await startPhone(user,'enable',phone);
       }
       if (action === 'logout') {
         const token = sessionToken(request);

@@ -194,3 +194,68 @@ test('assistant scopes evidence to the session and falls back when inference fai
   assert.equal(fallback.mode,'rules');
   assert.deepEqual(fallback.ids,answer.ids);
 });
+
+import { twilioVerify } from '../scripts/sms.mjs';
+
+async function enrolled(t) {
+  const f = fixture(t);
+  const phone = '+12025550123';
+  const credentials = {TWILIO_ACCOUNT_SID:'AC'+'a'.repeat(32),TWILIO_AUTH_TOKEN:'mock',TWILIO_VERIFY_SERVICE_SID:'VA'+'b'.repeat(32)};
+  let sends = 0;
+  const sms = twilioVerify(credentials, async (url, options) => {
+    const fields = options.body;
+    if (url.endsWith('/Verifications')) {
+      assert.equal(fields.get('Channel'),'sms');
+      assert.equal(fields.get('To'),phone);
+      return Response.json({status:'pending',sid:'VE'+ ++sends,to:phone});
+    }
+    assert.ok(url.endsWith('/VerificationCheck'));
+    assert.equal(fields.get('VerificationSid'),'VE'+sends);
+    return Response.json({status:fields.get('Code') === '012345' ? 'approved':'pending',sid:'VE'+sends,to:phone});
+  });
+  f.env.AUTH = createLocalAuth({...f.settings,sms});
+  const user = await f.register();
+  const setup = await f.call('phone-enable',{phone:'+1 202 555 0123',password},user.cookie);
+  assert.equal(setup.status,202);
+  const {challenge} = await setup.json();
+  const verify = (challenge,cookie,code='012345') => f.call('phone-verify',{challenge,code},cookie);
+  assert.equal((await verify(challenge)).status,401);
+  const enabled = await verify(challenge,user.cookie);
+  assert.equal(enabled.status,200);
+  assert.equal((await (await f.call('session',undefined,user.cookie)).json()).user,null);
+  const login = () => f.call('login',{email:user.user.email,password,phone:'+12025559999'});
+  return {...f,login,verify,cookie:enabled.headers.get('set-cookie').split(';')[0]};
+}
+
+test('Twilio login waits for approval, consumes once and requires verification to disable', async t => {
+  const f = await enrolled(t);
+  const pending = await f.login();
+  assert.equal(pending.status,202);
+  assert.equal(pending.headers.get('set-cookie'),null);
+  const {challenge,phone} = await pending.json();
+  assert.equal(phone,'••• ••• 0123');
+  assert.equal((await f.verify(challenge,null,'123456')).status,400);
+  const results = await Promise.all([f.verify(challenge),f.verify(challenge)]);
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,400]);
+  const cookie = results.find(r=>r.ok).headers.get('set-cookie').split(';')[0];
+  assert.equal((await worker.fetch(f.request('/api/bootstrap',undefined,cookie),f.env)).status,200);
+  assert.equal((await f.call('phone-disable',{password:'wrong'},cookie)).status,403);
+  const disable = await (await f.call('phone-disable',{password},cookie)).json();
+  assert.equal((await f.verify(disable.challenge,cookie)).status,200);
+  assert.equal((await f.login()).status,200);
+});
+test('phone challenges expire, exhaust attempts, and fail closed after reset or missing configuration', async t => {
+  const f = await enrolled(t);
+  const first = await (await f.login()).json();
+  f.advance(300001);
+  assert.equal((await f.verify(first.challenge)).status,400);
+  const second = await (await f.login()).json();
+  for(let i=0;i<5;i++) assert.equal((await f.verify(second.challenge,null,'999999')).status,400);
+  assert.equal((await f.verify(second.challenge)).status,400);
+  const third = await (await f.login()).json();
+  await f.call('forgot-password',{email:'alice@example.com'});
+  assert.equal((await f.call('reset-password',{token:f.token(),password})).status,200);
+  assert.equal((await f.verify(third.challenge)).status,400);
+  f.env.AUTH = createLocalAuth(f.settings);
+  assert.equal((await f.login()).status,503);
+});
